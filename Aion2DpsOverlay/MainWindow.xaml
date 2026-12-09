@@ -1,0 +1,109 @@
+﻿<Window x:Class="Aion2DpsOverlay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aion 2 DPS"
+        Width="470"
+        SizeToContent="Height"
+        MinHeight="30"
+        MaxHeight="600"
+        Left="30"
+        Top="120"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+
+    <Border Background="#DD10131A" BorderBrush="#40FFFFFF" BorderThickness="1" CornerRadius="8" Padding="8">
+        <StackPanel>
+            <Grid x:Name="HeaderGrid" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown" Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#94A3B8" Margin="0,0,6,0"/>
+                    <TextBlock Text="AION 2" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12"/>
+                    <TextBlock x:Name="StatusText" Text=" • Стоп" Foreground="#94A3B8" FontSize="11" Margin="4,1,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="StartStopBtn" Content="▶ Старт" Click="StartStop_Click" ToolTip="Старт / Стоп расчёта DPS"
+                            Background="#3522C55E" Foreground="#86EFAC" BorderThickness="0" Padding="7,2" Margin="0,0,4,0" FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                    <Button Content="⭕" Click="StaminaToggle_Click" ToolTip="Показать / скрыть кольцо стамины"
+                            Background="#25FFFFFF" Foreground="#86EFAC" BorderThickness="0" Padding="6,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button Content="⚙" Click="Settings_Click" ToolTip="Настройки"
+                            Background="#25FFFFFF" Foreground="#C9B997" BorderThickness="0" Padding="6,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button x:Name="LockBtn" Content="🔓 F9" Click="Lock_Click" ToolTip="Клик сквозь окно (F9)"
+                            Background="#25FFFFFF" Foreground="#E2E8F0" BorderThickness="0" Padding="6,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button Content="👁 F8" Click="HideDps_Click" ToolTip="Скрыть только DPS-метр (F8)"
+                            Background="#25FFFFFF" Foreground="#E2E8F0" BorderThickness="0" Padding="6,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button x:Name="CollapseBtn" Content="—" Click="Collapse_Click" ToolTip="Свернуть в полоску / развернуть"
+                            Background="#25FFFFFF" Foreground="#E2E8F0" BorderThickness="0" Padding="7,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button Content="↻" Click="Reset_Click" ToolTip="Сбросить бой"
+                            Background="#25FFFFFF" Foreground="#E2E8F0" BorderThickness="0" Padding="7,2" Margin="0,0,4,0" FontSize="11" Cursor="Hand"/>
+                    <Button Content="✕" Click="Close_Click" ToolTip="Закрыть"
+                            Background="#40EF4444" Foreground="#FCA5A5" BorderThickness="0" Padding="7,2" FontSize="11" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="BodyPanel">
+                <ItemsControl x:Name="ActorsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,2">
+                                <Border Background="#18FFFFFF" CornerRadius="4" Cursor="Hand"
+                                        MouseLeftButtonUp="ActorRow_Click" Tag="{Binding Id}">
+                                    <Grid Height="24">
+                                        <Border Background="{Binding BarBrush}" Width="{Binding BarWidth}"
+                                                HorizontalAlignment="Left" CornerRadius="4" Opacity="0.72"/>
+                                        <Grid Margin="6,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="68"/>
+                                                <ColumnDefinition Width="72"/>
+                                                <ColumnDefinition Width="42"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Rank}" Foreground="#CBD5E1" FontSize="11" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}" Foreground="White" FontWeight="SemiBold" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding DamageText}" Foreground="#E2E8F0" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding DpsText}" Foreground="#38BDF8" FontWeight="Bold" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding PercentText}" Foreground="#94A3B8" FontSize="10.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding Skills}" Visibility="{Binding SkillsVisibility}" Margin="12,2,0,4">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="18" Margin="0,1">
+                                                <Border Background="#3538BDF8" Width="{Binding BarWidth}" HorizontalAlignment="Left" CornerRadius="2"/>
+                                                <Grid Margin="4,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="65"/>
+                                                        <ColumnDefinition Width="42"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" Foreground="#CBD5E1" FontSize="10.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding DamageText}" Foreground="#E2E8F0" FontSize="10.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding PercentText}" Foreground="#94A3B8" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock x:Name="EmptyHint" Text="Нажми «▶ Старт», чтобы начать расчёт DPS"
+                           Foreground="#64748B" FontSize="11" HorizontalAlignment="Center" Margin="0,8,0,4"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

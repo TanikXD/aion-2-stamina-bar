@@ -1,0 +1,139 @@
+<Window x:Class="Aion2DpsOverlay.StaminaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aion 2 Stamina"
+        Width="190"
+        Height="200"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+
+    <Grid>
+        <StackPanel x:Name="RootContent" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.45">
+            <StackPanel.RenderTransform>
+                <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
+            </StackPanel.RenderTransform>
+
+            <Grid x:Name="RingWrap" Width="84" Height="84" Opacity="0.45">
+                <Grid.Effect>
+                    <DropShadowEffect x:Name="OuterGlow" Color="#22C55E" BlurRadius="10" ShadowDepth="0" Opacity="0.65"/>
+                </Grid.Effect>
+
+                <Ellipse Width="67" Height="67" Stroke="#CC090D16" StrokeThickness="11"/>
+                <Ellipse Width="44" Height="44" Fill="#66070A12"/>
+
+                <Ellipse Width="70" Height="70" StrokeThickness="1.5">
+                    <Ellipse.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.0" Color="#E6DAC0"/>
+                            <GradientStop Offset="0.5" Color="#6E624C"/>
+                            <GradientStop Offset="1.0" Color="#C9B997"/>
+                        </LinearGradientBrush>
+                    </Ellipse.Stroke>
+                </Ellipse>
+                <Ellipse Width="45" Height="45" StrokeThickness="1.2">
+                    <Ellipse.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.0" Color="#9C8F75"/>
+                            <GradientStop Offset="0.5" Color="#473F32"/>
+                            <GradientStop Offset="1.0" Color="#CFC0A0"/>
+                        </LinearGradientBrush>
+                    </Ellipse.Stroke>
+                </Ellipse>
+
+                <Path x:Name="TrailPath" Width="84" Height="84" Stroke="#88FFFFFF" StrokeThickness="10.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                    <Path.Data>
+                        <PathGeometry>
+                            <PathFigure StartPoint="42,14" IsClosed="False">
+                                <ArcSegment x:Name="TrailSeg" Size="28,28" SweepDirection="Clockwise" IsLargeArc="True" Point="41.99,14"/>
+                            </PathFigure>
+                        </PathGeometry>
+                    </Path.Data>
+                </Path>
+
+                <Path x:Name="ArcPath" Width="84" Height="84" StrokeThickness="10.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                    <Path.Stroke>
+                        <VisualBrush Viewport="0,0,84,84" ViewportUnits="Absolute"
+                                     Viewbox="0,0,84,84" ViewboxUnits="Absolute" Stretch="None">
+                            <VisualBrush.Visual>
+                                <Canvas Width="84" Height="84" ClipToBounds="True">
+                                    <Rectangle Width="84" Height="84">
+                                        <Rectangle.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop x:Name="BaseStop1" Offset="0.0" Color="#15803D"/>
+                                                <GradientStop x:Name="BaseStop2" Offset="0.5" Color="#4ADE80"/>
+                                                <GradientStop x:Name="BaseStop3" Offset="1.0" Color="#16A34A"/>
+                                            </LinearGradientBrush>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
+
+                                    <Canvas x:Name="MovingWaves" Width="168" Height="84">
+                                        <Canvas.RenderTransform>
+                                            <TranslateTransform x:Name="WaveShift" X="0" Y="0"/>
+                                        </Canvas.RenderTransform>
+
+                                        <Path Fill="#45FFFFFF"
+                                              Data="M 0,46 Q 21,32 42,46 T 84,46 T 126,46 T 168,46 L 168,90 L 0,90 Z"/>
+                                        <Path Stroke="#88DCFCE7" StrokeThickness="2.6" Fill="Transparent"
+                                              Data="M 0,34 Q 21,48 42,34 T 84,34 T 126,34 T 168,34"/>
+                                        <Path Stroke="#55FFFFFF" StrokeThickness="1.8" Fill="Transparent"
+                                              Data="M 0,58 Q 21,44 42,58 T 84,58 T 126,58 T 168,58"/>
+                                    </Canvas>
+                                </Canvas>
+                            </VisualBrush.Visual>
+                        </VisualBrush>
+                    </Path.Stroke>
+                    <Path.Data>
+                        <PathGeometry>
+                            <PathFigure StartPoint="42,14" IsClosed="False">
+                                <ArcSegment x:Name="ArcSeg" Size="28,28" SweepDirection="Clockwise" IsLargeArc="True" Point="41.99,14"/>
+                            </PathFigure>
+                        </PathGeometry>
+                    </Path.Data>
+                </Path>
+
+                <TextBlock x:Name="LabelText" Text="100" Foreground="White" FontWeight="Bold" FontSize="13.5"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="1"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+
+                <TextBlock x:Name="CalibBadge" Text="⚙" Foreground="#38BDF8" FontWeight="Bold" FontSize="10"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,26,0,0"
+                           Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="1"/>
+                    </TextBlock.Effect>
+                </TextBlock>
+            </Grid>
+
+            <!-- Плашка оставшихся доджей и полоска перезарядки до следующего -->
+            <Border x:Name="DodgePanel" Background="#CC0B0F18" BorderBrush="#99C9B997" BorderThickness="1"
+                    CornerRadius="8" Padding="6,2.5" Margin="0,4,0,0" HorizontalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="1" Opacity="0.8"/>
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="DodgeCountText" Text="×14" Foreground="#86EFAC" FontWeight="Bold" FontSize="11.5"
+                               VerticalAlignment="Center"/>
+                    <StackPanel x:Name="RechargeBox" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                        <Border Width="44" Height="6" Background="#88000000" CornerRadius="3" ClipToBounds="True">
+                            <Border x:Name="RechargeFill" Width="44" Height="6" Background="#4ADE80"
+                                    HorizontalAlignment="Left" CornerRadius="3"/>
+                        </Border>
+                        <TextBlock x:Name="RechargeTimerText" Text="" Foreground="#CBD5E1" FontSize="9.5"
+                                   Margin="4,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>
