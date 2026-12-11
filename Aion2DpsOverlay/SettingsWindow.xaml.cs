@@ -30,7 +30,14 @@ public partial class SettingsWindow : Window
 
         ChkEnableStamina.IsChecked = _settings.EnableStaminaRing;
         ChkHideOutside.IsChecked = _settings.HideOutsideGame;
-        ChkAnchor.IsChecked = _settings.AnchorToCharacter;
+        ChkStraightBar.IsChecked = _settings.UseStraightBar;
+        ChkAlwaysShow.IsChecked = _settings.AlwaysShowStamina;
+
+        ChkTransform.IsChecked = _settings.EnableTransform;
+        PanelTransform.Visibility = _settings.EnableTransform ? Visibility.Visible : Visibility.Collapsed;
+        SldScaleX.Value = _settings.RingScaleX;
+        SldScaleY.Value = _settings.RingScaleY;
+
         ChkFloating.IsChecked = _settings.EnableFloating;
         ChkWaves.IsChecked = _settings.EnableWaves;
         ChkTrail.IsChecked = _settings.EnableGhostTrail;
@@ -70,46 +77,20 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private void PresetShoulder_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.AnchorToCharacter = true;
-        _settings.AnchorPreset = "Shoulder";
-        _settings.AnchorOffsetX = -115.0;
-        _settings.AnchorOffsetY = -25.0;
-        _settings.Save();
-        ChkAnchor.IsChecked = true;
-        _onChanged();
-    }
-
-    private void PresetBottomLeft_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.AnchorToCharacter = true;
-        _settings.AnchorPreset = "BottomLeft";
-        _settings.AnchorOffsetX = -135.0;
-        _settings.AnchorOffsetY = 70.0;
-        _settings.Save();
-        ChkAnchor.IsChecked = true;
-        _onChanged();
-    }
-
-    private void PresetHud_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.AnchorToCharacter = true;
-        _settings.AnchorPreset = "HudCenter";
-        _settings.AnchorOffsetX = 0.0;
-        _settings.AnchorOffsetY = 310.0;
-        _settings.Save();
-        ChkAnchor.IsChecked = true;
-        _onChanged();
-    }
-
     private void AnyChanged(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
 
         _settings.EnableStaminaRing = ChkEnableStamina.IsChecked == true;
         _settings.HideOutsideGame = ChkHideOutside.IsChecked == true;
-        _settings.AnchorToCharacter = ChkAnchor.IsChecked == true;
+        _settings.UseStraightBar = ChkStraightBar.IsChecked == true;
+        _settings.AlwaysShowStamina = ChkAlwaysShow.IsChecked == true;
+
+        _settings.EnableTransform = ChkTransform.IsChecked == true;
+        PanelTransform.Visibility = _settings.EnableTransform ? Visibility.Visible : Visibility.Collapsed;
+        _settings.RingScaleX = SldScaleX.Value;
+        _settings.RingScaleY = SldScaleY.Value;
+
         _settings.EnableFloating = ChkFloating.IsChecked == true;
         _settings.EnableWaves = ChkWaves.IsChecked == true;
         _settings.EnableGhostTrail = ChkTrail.IsChecked == true;
@@ -147,12 +128,10 @@ public partial class SettingsWindow : Window
 
         ChkEnableStamina.Content = Loc.T(l, "ChkStamina");
         ChkHideOutside.Content = Loc.T(l, "ChkHideOutside");
-        ChkAnchor.Content = Loc.T(l, "ChkAnchor");
+        ChkStraightBar.Content = Loc.T(l, "ChkStraightBar");
+        ChkAlwaysShow.Content = Loc.T(l, "ChkAlwaysShow");
+        ChkTransform.Content = Loc.T(l, "ChkTransform");
         ChkFloating.Content = Loc.T(l, "ChkFloating");
-
-        BtnPresetShoulder.Content = Loc.T(l, "PresetShoulder");
-        BtnPresetBottomLeft.Content = Loc.T(l, "PresetBottomLeft");
-        BtnPresetHud.Content = Loc.T(l, "PresetHud");
 
         ChkWaves.Content = Loc.T(l, "ChkWaves");
         ChkTrail.Content = Loc.T(l, "ChkTrail");
@@ -172,6 +151,7 @@ public partial class SettingsWindow : Window
         ChkAutoDodge.Content = Loc.T(l, "ChkAutoDodge");
 
         BtnReset.Content = Loc.T(l, "BtnReset");
+        BtnExitApp.Content = Loc.T(l, "BtnExitApp");
         BtnDone.Content = Loc.T(l, "BtnDone");
         UpdateLabels();
     }
@@ -182,6 +162,8 @@ public partial class SettingsWindow : Window
         TxtHideDelay.Text = $"{Loc.T(l, "LblHideDelay")} {SldHideDelay.Value:F1}{Loc.T(l, "Sec")}";
         TxtScale.Text = $"{Loc.T(l, "LblScale")} {SldScale.Value * 100:F0}%";
         TxtOpacity.Text = $"{Loc.T(l, "LblOpacity")} {SldOpacity.Value * 100:F0}%";
+        TxtScaleX.Text = $"{Loc.T(l, "LblScaleX")} {SldScaleX.Value * 100:F0}%";
+        TxtScaleY.Text = $"{Loc.T(l, "LblScaleY")} {SldScaleY.Value * 100:F0}%";
         TxtDodgePeace.Text = $"{Loc.T(l, "LblDodgePeace")} {(int)SldDodgePeace.Value:N0}";
         TxtDodgeCombat.Text = $"{Loc.T(l, "LblDodgeCombat")} {(int)SldDodgeCombat.Value:N0}";
         TxtDodgeReserve.Text = $"{Loc.T(l, "LblDodgeReserve")} {(int)SldDodgeReserve.Value}%";
@@ -192,10 +174,11 @@ public partial class SettingsWindow : Window
         var def = new AppSettings { Language = _settings.Language };
         _settings.EnableStaminaRing = def.EnableStaminaRing;
         _settings.HideOutsideGame = def.HideOutsideGame;
-        _settings.AnchorToCharacter = def.AnchorToCharacter;
-        _settings.AnchorPreset = def.AnchorPreset;
-        _settings.AnchorOffsetX = def.AnchorOffsetX;
-        _settings.AnchorOffsetY = def.AnchorOffsetY;
+        _settings.UseStraightBar = def.UseStraightBar;
+        _settings.AlwaysShowStamina = def.AlwaysShowStamina;
+        _settings.EnableTransform = def.EnableTransform;
+        _settings.RingScaleX = def.RingScaleX;
+        _settings.RingScaleY = def.RingScaleY;
         _settings.EnableFloating = def.EnableFloating;
         _settings.EnableWaves = def.EnableWaves;
         _settings.EnableGhostTrail = def.EnableGhostTrail;
@@ -217,6 +200,11 @@ public partial class SettingsWindow : Window
         _settings.Save();
         LoadToUi();
         _onChanged();
+    }
+
+    private void ExitApp_Click(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Shutdown();
     }
 
     private void Header_MouseDown(object sender, MouseButtonEventArgs e)

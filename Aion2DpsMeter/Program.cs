@@ -14,6 +14,10 @@ if (device == null) { Console.WriteLine("Адаптер не найден!"); re
 
 var streamBuffer = new List<byte>();
 object sync = new();
+byte[]? myActorBytes = null;
+uint myActorId = 0;
+bool isCapturing = false;
+string phase = "";
 
 device.OnPacketArrival += (sender, e) =>
 {
@@ -28,15 +32,40 @@ device.OnPacketArrival += (sender, e) =>
     }
 };
 
-device.Open(new DeviceConfiguration { Mode = DeviceModes.Promiscuous, ReadTimeout = 500 });
+device.Open(new DeviceConfiguration { Mode = DeviceModes.Promiscuous, ReadTimeout = 1 });
 device.Filter = $"tcp port {port}";
 device.StartCapture();
 
-Console.WriteLine($"Монитор статов запущен (порт {port}). Спринти / кувыркайся / взлети! Enter — выход.\n");
+Console.Clear();
+Console.WriteLine("=== ТОЧНЫЙ ПОИСК БОЕВОЙ СТОЙКИ (ТОЛЬКО ТВОЙ ПЕРСОНАЖ) ===");
+Console.WriteLine("ШАГ 1: Переключись в игру и сделай 1 КУВЫРОК (или пробеги спринтом 1 сек), чтобы я узнал твой ActorID...");
+
+while (myActorBytes == null)
+    Thread.Sleep(100);
+
+Console.ForegroundColor = ConsoleColor.Cyan;
+Console.WriteLine($"\n[OK!] Твой персонаж найден: ActorID={myActorId} ({BitConverter.ToString(myActorBytes).Replace("-", " ")})");
+Console.ResetColor();
+
+Console.WriteLine("\nШАГ 2: Встань смирно с УБРАННЫМ оружием и нажми Enter.");
+Console.ReadLine();
+
+isCapturing = true;
+phase = "[ВХОД В БОЙ]";
+Console.ForegroundColor = ConsoleColor.Yellow;
+Console.WriteLine("\n>>> ДОСТАНЬ ОРУЖИЕ (или введи перса в боевую стойку, чтобы свиток потух) -> затем нажми Enter...");
+Console.ResetColor();
+Console.ReadLine();
+
+phase = "[ВЫХОД ИЗ БОЯ]";
+Console.ForegroundColor = ConsoleColor.Green;
+Console.WriteLine("\n>>> УБЕРИ ОРУЖИЕ (подожди, пока свиток снова загорится) -> затем нажми Enter...");
+Console.ResetColor();
 Console.ReadLine();
 
 device.StopCapture();
 device.Close();
+Console.WriteLine("\nГотово! Скинь скриншот того, что вывелось.");
 
 void ProcessStream(List<byte> buf, bool allowCompressed)
 {
@@ -57,25 +86,55 @@ void ProcessStream(List<byte> buf, bool allowCompressed)
             continue;
         }
 
-        if (pkt.Length >= pos + 6 && pkt[pos] == 0x00 && pkt[pos + 1] == 0x8D)
-            ParseStatPacket(pkt, pos);
-    }
-}
+        if (pkt.Length < pos + 2) continue;
+        byte op0 = pkt[pos], op1 = pkt[pos + 1];
 
-void ParseStatPacket(byte[] pkt, int opPos)
-{
-    int p = opPos + 2;
-    if (!TryReadVarInt(pkt, ref p, out uint actorId)) return;
-    if (p + 2 > pkt.Length) return;
-    p++; // 01
-    byte count = pkt[p++];
+        // Шаг 1: ищем твой ActorID по пакету стамины Stat#03
+        if (myActorBytes == null && op0 == 0x00 && op1 == 0x8D && pkt.Length >= pos + 7)
+        {
+            int p = pos + 2;
+            int idStart = p;
+            if (TryReadVarInt(pkt, ref p, out uint id))
+            {
+                int idEnd = p;
+                p++; // 01
+                byte count = p < pkt.Length ? pkt[p++] : (byte)0;
+                for (int i = 0; i < count && p + 5 <= pkt.Length; i++)
+                {
+                    if (pkt[p] == 0x03)
+                    {
+                        myActorId = id;
+                        myActorBytes = pkt[idStart..idEnd];
+                        break;
+                    }
+                    p += 5;
+                }
+            }
+            continue;
+        }
 
-    for (int i = 0; i < count && p + 5 <= pkt.Length; i++)
-    {
-        byte statId = pkt[p++];
-        int val = BitConverter.ToInt32(pkt, p);
-        p += 4;
-        Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] Actor:{actorId} | Stat#{statId:X2} = {val,10:N0}");
+        if (!isCapturing || myActorBytes == null) continue;
+
+        // Игнорируем пинг и обычную стамину
+        if (op0 == 0x00 && (op1 == 0x36 || op1 == 0x8D)) continue;
+
+        // Показываем ЛЮБОЙ пакет, где есть твой ActorID (кроме обычного шага 1D/1A/1B/1C 37)
+        bool hasMyId = Contains(pkt, pos + 2, myActorBytes);
+        if (hasMyId)
+        {
+            if (op1 == 0x37 && (op0 == 0x1D || op0 == 0x1A || op0 == 0x1B || op0 == 0x1C)) continue;
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] {phase} [МОЙ ID] Op=[{op0:X2} {op1:X2}] Len={pkt.Length} | {BitConverter.ToString(pkt).Replace("-", " ")}");
+            Console.ResetColor();
+        }
+        else
+        {
+            // Игнорируем чужую возню, но показываем редкие неизвестные опкоды (на всякий случай)
+            if (op1 == 0x37 || op1 == 0x38 || op1 == 0x36 || op1 == 0x8D || op1 == 0x56 || op1 == 0x8A) continue;
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine($"[{DateTime.Now:HH:mm:ss.fff}] {phase} [РЕДКИЙ] Op=[{op0:X2} {op1:X2}] Len={pkt.Length} | {BitConverter.ToString(pkt).Replace("-", " ")}");
+            Console.ResetColor();
+        }
     }
 }
 
@@ -96,6 +155,18 @@ void TryDecodeLz4Bundle(byte[] pkt, int opPos)
         }
         catch { }
     }
+}
+
+static bool Contains(byte[] haystack, int start, byte[] needle)
+{
+    for (int i = start; i <= haystack.Length - needle.Length; i++)
+    {
+        bool ok = true;
+        for (int j = 0; j < needle.Length; j++)
+            if (haystack[i + j] != needle[j]) { ok = false; break; }
+        if (ok) return true;
+    }
+    return false;
 }
 
 static bool LooksLikePacketStream(ReadOnlySpan<byte> data)

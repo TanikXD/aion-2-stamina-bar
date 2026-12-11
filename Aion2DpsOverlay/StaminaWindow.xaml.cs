@@ -4,15 +4,19 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace Aion2DpsOverlay;
 
 public partial class StaminaWindow : Window
 {
-    private readonly CombatEngine _engine;
     private readonly AppSettings _settings;
+    private readonly CombatEngine _engine;
+    private readonly TrayManager _tray;
     private readonly DispatcherTimer _timer;
+
+    private SettingsWindow? _settingsWin;
     private double _displayPercent = 100.0;
     private double _trailPercent = 100.0;
     private double _displayRecharge = 1.0;
@@ -22,26 +26,182 @@ public partial class StaminaWindow : Window
     private double _floatPhase;
     private double _regenBurst;
     private DateTime? _fullSince = DateTime.Now;
+
     private bool _isLocked;
     private IntPtr _hwnd;
-    private IntPtr _gameHwnd;
-    private DateTime _lastHwndCheck = DateTime.MinValue;
+    private readonly int _myPid = Environment.ProcessId;
+    private uint _lastFgPid;
+    private bool _lastFgIsAion;
+
+    private DateTime _lastCombatEntered = DateTime.MinValue;
+    private DateTime _lastCombatExited = DateTime.MinValue;
 
     public bool ForcePreview { get; set; }
 
-    public StaminaWindow(CombatEngine engine, AppSettings settings)
+    public StaminaWindow()
     {
         InitializeComponent();
-        _engine = engine;
-        _settings = settings;
+        _settings = AppSettings.Load();
+        _engine = new CombatEngine(_settings);
+        _engine.Start();
 
-        ApplyPosition();
+        if (_settings.StaminaLeft.HasValue && _settings.StaminaTop.HasValue)
+        {
+            Left = _settings.StaminaLeft.Value;
+            Top = _settings.StaminaTop.Value;
+        }
+        else
+        {
+            var area = SystemParameters.WorkArea;
+            Left = area.Width / 2 - 120;
+            Top = area.Height / 2 - 30;
+        }
+
+        _tray = new TrayManager(
+            initialLang: _settings.Language,
+            onToggleStamina: ToggleStamina,
+            onToggleLock: ToggleClickThrough,
+            onOpenSettings: OpenSettings,
+            onExit: () => Close());
+        SyncTrayState();
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        _timer.Tick += (_, _) => UpdateRing();
+        _timer.Tick += (_, _) =>
+        {
+            UpdateOverlayVisibility();
+            if (IsVisible) UpdateRing();
+        };
         _timer.Start();
 
         MouseWheel += StaminaWindow_MouseWheel;
+        MouseRightButtonUp += StaminaWindow_MouseRightButtonUp;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        _hwnd = new WindowInteropHelper(this).Handle;
+        HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
+        RegisterHotKey(_hwnd, 9001, 0, 0x78); // F9
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _settings.StaminaLeft = Left;
+        _settings.StaminaTop = Top;
+        _settings.Save();
+
+        if (_hwnd != IntPtr.Zero) UnregisterHotKey(_hwnd, 9001);
+        _timer.Stop();
+        _settingsWin?.Close();
+        _tray.Dispose();
+        _engine.Dispose();
+        base.OnClosed(e);
+        Application.Current.Shutdown();
+    }
+
+    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == 0x0312 && wParam.ToInt32() == 9001)
+        {
+            ToggleClickThrough();
+            handled = true;
+        }
+        return IntPtr.Zero;
+    }
+
+    private void SyncTrayState() => _tray.UpdateStates(_settings.EnableStaminaRing, _isLocked);
+
+    public void ToggleClickThrough()
+    {
+        _isLocked = !_isLocked;
+        ApplyClickThrough();
+        SyncTrayState();
+    }
+
+    private void ApplyClickThrough()
+    {
+        if (_hwnd == IntPtr.Zero) return;
+        int exStyle = GetWindowLong(_hwnd, -20);
+        SetWindowLong(_hwnd, -20, _isLocked ? (exStyle | 0x20 | 0x80000) : (exStyle & ~0x20));
+    }
+
+    private void ToggleStamina()
+    {
+        _settings.EnableStaminaRing = !_settings.EnableStaminaRing;
+        _settings.Save();
+        SyncTrayState();
+        UpdateOverlayVisibility();
+    }
+
+    private void OpenSettings()
+    {
+        if (_settingsWin != null && _settingsWin.IsVisible)
+        {
+            _settingsWin.Activate();
+            return;
+        }
+
+        ForcePreview = true;
+        _settingsWin = new SettingsWindow(_settings, () =>
+        {
+            _tray.RefreshLanguage(_settings.Language);
+            SyncTrayState();
+            UpdateOverlayVisibility();
+        });
+        _settingsWin.Closed += (_, _) =>
+        {
+            ForcePreview = false;
+            _settingsWin = null;
+            UpdateOverlayVisibility();
+        };
+        _settingsWin.Show();
+        UpdateOverlayVisibility();
+    }
+
+    private void UpdateOverlayVisibility()
+    {
+        bool settingsOpen = _settingsWin != null && _settingsWin.IsVisible;
+        bool gameActive = true;
+
+        if (!settingsOpen && _settings.HideOutsideGame && _engine.IsGameProcessRunning)
+        {
+            IntPtr fg = GetForegroundWindow();
+            GetWindowThreadProcessId(fg, out uint fgPid);
+
+            if (fgPid == (uint)_myPid)
+            {
+                gameActive = true;
+            }
+            else
+            {
+                if (fgPid != _lastFgPid)
+                {
+                    _lastFgPid = fgPid;
+                    _lastFgIsAion = false;
+                    if (fgPid != 0)
+                    {
+                        try
+                        {
+                            using var proc = Process.GetProcessById((int)fgPid);
+                            _lastFgIsAion = proc.ProcessName.Contains("AION", StringComparison.OrdinalIgnoreCase);
+                        }
+                        catch { }
+                    }
+                }
+                gameActive = _lastFgIsAion;
+            }
+        }
+
+        bool show = (gameActive || settingsOpen) && _settings.EnableStaminaRing;
+        if (show)
+        {
+            if (!IsVisible) { Show(); ApplyClickThrough(); }
+        }
+        else if (IsVisible)
+        {
+            Hide();
+        }
     }
 
     private void StaminaWindow_MouseWheel(object sender, MouseWheelEventArgs e)
@@ -52,73 +212,109 @@ public partial class StaminaWindow : Window
         _settings.Save();
     }
 
-    public void ApplyPosition()
+    private void StaminaWindow_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (_settings.AnchorToCharacter)
+        if (!_isLocked) OpenSettings();
+    }
+
+    private void TriggerOutwardWave()
+    {
+        CombatWave.Stroke = new SolidColorBrush(Color.FromArgb(0xFA, 0xFB, 0x92, 0x3C));
+        WaveGlow.Color = Color.FromRgb(0xEA, 0x58, 0x0C);
+        WaveGlow.BlurRadius = 22;
+
+        var scaleAnim = new DoubleAnimation(0.95, 1.85, TimeSpan.FromMilliseconds(420))
         {
-            var center = GetGameCenter();
-            Left = center.X + _settings.AnchorOffsetX - (Width / 2);
-            Top = center.Y + _settings.AnchorOffsetY - (Height / 2);
-        }
+            EasingFunction = new QuarticEase { EasingMode = EasingMode.EaseOut }
+        };
+        var opacityAnim = new DoubleAnimation(0.95, 0.0, TimeSpan.FromMilliseconds(420));
+        var thickAnim = new DoubleAnimation(6.0, 1.5, TimeSpan.FromMilliseconds(420));
+
+        WaveScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+        WaveScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+        CombatWave.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+        CombatWave.BeginAnimation(System.Windows.Shapes.Shape.StrokeThicknessProperty, thickAnim);
+
+        _regenBurst = 1.0;
     }
 
-    private Point GetGameCenter()
+    private void TriggerInwardWave()
     {
-        var now = DateTime.Now;
-        if ((now - _lastHwndCheck).TotalSeconds > 2.0 || _gameHwnd == IntPtr.Zero)
+        CombatWave.Stroke = new SolidColorBrush(Color.FromArgb(0xFA, 0x4A, 0xDE, 0x80));
+        WaveGlow.Color = Color.FromRgb(0x16, 0xA3, 0x4A);
+        WaveGlow.BlurRadius = 20;
+
+        var scaleAnim = new DoubleAnimation(1.85, 0.90, TimeSpan.FromMilliseconds(460))
         {
-            _lastHwndCheck = now;
-            var proc = Process.GetProcesses().FirstOrDefault(p => p.ProcessName.Contains("AION", StringComparison.OrdinalIgnoreCase));
-            _gameHwnd = proc?.MainWindowHandle ?? IntPtr.Zero;
-        }
+            EasingFunction = new CircleEase { EasingMode = EasingMode.EaseOut }
+        };
+        var opacityAnim = new DoubleAnimation(0.90, 0.0, TimeSpan.FromMilliseconds(460));
+        var thickAnim = new DoubleAnimation(2.0, 6.0, TimeSpan.FromMilliseconds(460));
 
-        if (_gameHwnd != IntPtr.Zero && GetWindowRect(_gameHwnd, out RECT r) && (r.Right - r.Left) > 300)
-        {
-            return new Point((r.Left + r.Right) / 2.0, (r.Top + r.Bottom) / 2.0);
-        }
-
-        return new Point(SystemParameters.PrimaryScreenWidth / 2.0, SystemParameters.PrimaryScreenHeight / 2.0);
-    }
-
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        _hwnd = new WindowInteropHelper(this).Handle;
-    }
-
-    protected override void OnClosed(EventArgs e)
-    {
-        _timer.Stop();
-        base.OnClosed(e);
-    }
-
-    public void SetClickThrough(bool locked)
-    {
-        _isLocked = locked;
-        if (_hwnd == IntPtr.Zero) return;
-        int exStyle = GetWindowLong(_hwnd, -20);
-        SetWindowLong(_hwnd, -20, locked ? (exStyle | 0x20 | 0x80000) : (exStyle & ~0x20));
+        WaveScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+        WaveScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
+        CombatWave.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+        CombatWave.BeginAnimation(System.Windows.Shapes.Shape.StrokeThicknessProperty, thickAnim);
     }
 
     private void UpdateRing()
     {
         var snap = _engine.GetStamina();
 
-        RootScale.ScaleX = _settings.RingScale;
-        RootScale.ScaleY = _settings.RingScale;
-        LabelText.Visibility = _settings.ShowPercentText ? Visibility.Visible : Visibility.Collapsed;
-        CalibBadge.Visibility = (_settings.ShowCalibrationIcon && snap.IsCalibrated) ? Visibility.Visible : Visibility.Collapsed;
-        MovingWaves.Visibility = _settings.EnableWaves ? Visibility.Visible : Visibility.Collapsed;
-
-        // Плавное парение эфира
-        if (_settings.EnableFloating)
+        if (snap.CombatEnteredAt != _lastCombatEntered)
         {
-            _floatPhase += 0.04;
-            RootContent.Margin = new Thickness(0, Math.Sin(_floatPhase) * 2.5, 0, 0);
+            _lastCombatEntered = snap.CombatEnteredAt;
+            if (_lastCombatEntered != DateTime.MinValue) TriggerOutwardWave();
+        }
+        if (snap.CombatExitedAt != _lastCombatExited)
+        {
+            _lastCombatExited = snap.CombatExitedAt;
+            if (_lastCombatExited != DateTime.MinValue) TriggerInwardWave();
+        }
+
+        if (_settings.UseStraightBar)
+        {
+            BarWrap.Visibility = Visibility.Visible;
+            RingWrap.Visibility = Visibility.Collapsed;
         }
         else
         {
-            RootContent.Margin = new Thickness(0);
+            BarWrap.Visibility = Visibility.Collapsed;
+            RingWrap.Visibility = Visibility.Visible;
+        }
+
+        double multX = _settings.EnableTransform ? _settings.RingScaleX : 1.0;
+        double multY = _settings.EnableTransform ? _settings.RingScaleY : 1.0;
+
+        RootScale.ScaleX = _settings.RingScale * multX;
+        RootScale.ScaleY = _settings.RingScale * multY;
+
+        double antiX = 1.0 / Math.Max(0.1, multX);
+        double antiY = 1.0 / Math.Max(0.1, multY);
+
+        TextAntiScale.ScaleX = antiX;
+        TextAntiScale.ScaleY = antiY;
+        BarTextAntiScale.ScaleX = antiX;
+        BarTextAntiScale.ScaleY = antiY;
+        CalibAntiScale.ScaleX = antiX;
+        CalibAntiScale.ScaleY = antiY;
+        DodgeAntiScale.ScaleX = antiX;
+        DodgeAntiScale.ScaleY = antiY;
+
+        LabelText.Visibility = _settings.ShowPercentText ? Visibility.Visible : Visibility.Collapsed;
+        BarLabelText.Visibility = _settings.ShowPercentText ? Visibility.Visible : Visibility.Collapsed;
+        CalibBadge.Visibility = (_settings.ShowCalibrationIcon && snap.IsCalibrated) ? Visibility.Visible : Visibility.Collapsed;
+        MovingWaves.Visibility = _settings.EnableWaves ? Visibility.Visible : Visibility.Collapsed;
+        BarMovingWaves.Visibility = _settings.EnableWaves ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_settings.EnableFloating)
+        {
+            _floatPhase += 0.03;
+            FloatTransform.Y = Math.Round(Math.Sin(_floatPhase) * 2.0);
+        }
+        else
+        {
+            FloatTransform.Y = 0;
         }
 
         double target = snap.Percent;
@@ -141,22 +337,29 @@ public partial class StaminaWindow : Window
             _wavePhase = (_wavePhase + waveSpeed) % 84.0;
             WaveShift.X = -_wavePhase;
             WaveShift.Y = Math.Sin(_wavePhase / 84.0 * Math.PI * 2.0) * 2.5;
+            BarWaveShift.X = -((_wavePhase * 1.5) % 154.0);
         }
 
         ApplyThemeColors(clamped, snap.IsInCombat);
         OuterGlow.BlurRadius = 10 + _regenBurst * 10 + (clamped < 26 ? 4 : 0);
+        BarOuterGlow.BlurRadius = 10 + _regenBurst * 10 + (clamped < 26 ? 4 : 0);
 
         UpdateArc(ArcPath, ArcSeg, clamped);
         UpdateArc(TrailPath, TrailSeg, (_settings.EnableGhostTrail && _trailPercent > clamped + 1.0) ? _trailPercent : 0.0);
-
         LabelText.Text = Math.Round(clamped).ToString();
+
+        BarFill.Width = Math.Clamp(clamped * 1.50, 0.0, 150.0);
+        BarTrail.Width = (_settings.EnableGhostTrail && _trailPercent > clamped + 1.0)
+            ? Math.Clamp(_trailPercent * 1.50, 0.0, 150.0)
+            : BarFill.Width;
+        BarLabelText.Text = $"{Math.Round(clamped)}%";
 
         UpdateDodgePanel(snap);
 
         double maxOp = Math.Clamp(_settings.RingMaxOpacity, 0.2, 1.0);
         double targetOpacity;
 
-        if (ForcePreview)
+        if (ForcePreview || _settings.AlwaysShowStamina)
         {
             targetOpacity = maxOp;
         }
@@ -164,7 +367,7 @@ public partial class StaminaWindow : Window
         {
             _fullSince ??= DateTime.Now;
             bool hideNow = _settings.HideWhenFull && (DateTime.Now - _fullSince.Value).TotalSeconds >= _settings.HideDelaySec;
-            if (!_isLocked && RingWrap.IsMouseOver)
+            if (!_isLocked && (RingWrap.IsMouseOver || BarWrap.IsMouseOver))
                 targetOpacity = 0.70 * maxOp;
             else
                 targetOpacity = hideNow ? 0.0 : (0.45 * maxOp);
@@ -182,6 +385,7 @@ public partial class StaminaWindow : Window
         RootContent.Opacity += (targetOpacity - RootContent.Opacity) * speed;
         if (targetOpacity == 0.0 && RootContent.Opacity < 0.01) RootContent.Opacity = 0.0;
         RingWrap.Opacity = 1.0;
+        BarWrap.Opacity = 1.0;
     }
 
     private void ApplyThemeColors(double clamped, bool inCombat)
@@ -191,38 +395,38 @@ public partial class StaminaWindow : Window
             switch (_settings.ColorTheme)
             {
                 case "Cyan":
-                    BaseStop1.Color = Color.FromRgb(0x08, 0x91, 0xB2);
-                    BaseStop2.Color = Color.FromRgb(0x22, 0xD3, 0xEE);
-                    BaseStop3.Color = Color.FromRgb(0x06, 0xB6, 0xD4);
-                    OuterGlow.Color = _regenBurst > 0.2 ? Color.FromRgb(0x67, 0xE8, 0xF9) : Color.FromRgb(0x06, 0xB6, 0xD4);
+                    BaseStop1.Color = BarStop1.Color = Color.FromRgb(0x08, 0x91, 0xB2);
+                    BaseStop2.Color = BarStop2.Color = Color.FromRgb(0x22, 0xD3, 0xEE);
+                    BaseStop3.Color = BarStop3.Color = Color.FromRgb(0x06, 0xB6, 0xD4);
+                    OuterGlow.Color = BarOuterGlow.Color = _regenBurst > 0.2 ? Color.FromRgb(0x67, 0xE8, 0xF9) : Color.FromRgb(0x06, 0xB6, 0xD4);
                     break;
                 case "Gold":
-                    BaseStop1.Color = Color.FromRgb(0xB4, 0x53, 0x09);
-                    BaseStop2.Color = Color.FromRgb(0xFD, 0xE0, 0x47);
-                    BaseStop3.Color = Color.FromRgb(0xD9, 0x77, 0x06);
-                    OuterGlow.Color = Color.FromRgb(0xFA, 0xCC, 0x15);
+                    BaseStop1.Color = BarStop1.Color = Color.FromRgb(0xB4, 0x53, 0x09);
+                    BaseStop2.Color = BarStop2.Color = Color.FromRgb(0xFD, 0xE0, 0x47);
+                    BaseStop3.Color = BarStop3.Color = Color.FromRgb(0xD9, 0x77, 0x06);
+                    OuterGlow.Color = BarOuterGlow.Color = Color.FromRgb(0xFA, 0xCC, 0x15);
                     break;
                 default: // Green
-                    BaseStop1.Color = Color.FromRgb(0x15, 0x80, 0x3D);
-                    BaseStop2.Color = Color.FromRgb(0x4A, 0xDE, 0x80);
-                    BaseStop3.Color = Color.FromRgb(0x16, 0xA3, 0x4A);
-                    OuterGlow.Color = _regenBurst > 0.2 ? Color.FromRgb(0x86, 0xEF, 0xAC) : Color.FromRgb(0x22, 0xC5, 0x5E);
+                    BaseStop1.Color = BarStop1.Color = Color.FromRgb(0x15, 0x80, 0x3D);
+                    BaseStop2.Color = BarStop2.Color = Color.FromRgb(0x4A, 0xDE, 0x80);
+                    BaseStop3.Color = BarStop3.Color = Color.FromRgb(0x16, 0xA3, 0x4A);
+                    OuterGlow.Color = BarOuterGlow.Color = _regenBurst > 0.2 ? Color.FromRgb(0x86, 0xEF, 0xAC) : Color.FromRgb(0x22, 0xC5, 0x5E);
                     break;
             }
         }
         else if (clamped >= 26)
         {
-            BaseStop1.Color = Color.FromRgb(0xB4, 0x53, 0x09);
-            BaseStop2.Color = Color.FromRgb(0xFB, 0xBF, 0x24);
-            BaseStop3.Color = Color.FromRgb(0xF5, 0x9E, 0x0B);
-            OuterGlow.Color = Color.FromRgb(0xF5, 0x9E, 0x0B);
+            BaseStop1.Color = BarStop1.Color = Color.FromRgb(0xB4, 0x53, 0x09);
+            BaseStop2.Color = BarStop2.Color = Color.FromRgb(0xFB, 0xBF, 0x24);
+            BaseStop3.Color = BarStop3.Color = Color.FromRgb(0xF5, 0x9E, 0x0B);
+            OuterGlow.Color = BarOuterGlow.Color = Color.FromRgb(0xF5, 0x9E, 0x0B);
         }
         else
         {
-            BaseStop1.Color = Color.FromRgb(0x99, 0x1B, 0x1B);
-            BaseStop2.Color = Color.FromRgb(0xF8, 0x71, 0x71);
-            BaseStop3.Color = Color.FromRgb(0xEF, 0x44, 0x44);
-            OuterGlow.Color = Color.FromRgb(0xEF, 0x44, 0x44);
+            BaseStop1.Color = BarStop1.Color = Color.FromRgb(0x99, 0x1B, 0x1B);
+            BaseStop2.Color = BarStop2.Color = Color.FromRgb(0xF8, 0x71, 0x71);
+            BaseStop3.Color = BarStop3.Color = Color.FromRgb(0xEF, 0x44, 0x44);
+            OuterGlow.Color = BarOuterGlow.Color = Color.FromRgb(0xEF, 0x44, 0x44);
         }
     }
 
@@ -235,6 +439,8 @@ public partial class StaminaWindow : Window
         }
 
         DodgePanel.Visibility = Visibility.Visible;
+        CombatBadge.Visibility = snap.IsInCombat ? Visibility.Visible : Visibility.Collapsed;
+
         DodgeCountText.Visibility = _settings.ShowDodgeCount ? Visibility.Visible : Visibility.Collapsed;
         DodgeCountText.Text = $"×{snap.DodgesLeft}";
         DodgeCountText.Foreground = snap.DodgesLeft switch
@@ -302,21 +508,16 @@ public partial class StaminaWindow : Window
         if (!_isLocked && e.ButtonState == MouseButtonState.Pressed)
         {
             DragMove();
-            if (_settings.AnchorToCharacter)
-            {
-                var center = GetGameCenter();
-                _settings.AnchorOffsetX = (Left + Width / 2.0) - center.X;
-                _settings.AnchorOffsetY = (Top + Height / 2.0) - center.Y;
-                _settings.AnchorPreset = "Custom";
-                _settings.Save();
-            }
+            _settings.StaminaLeft = Left;
+            _settings.StaminaTop = Top;
+            _settings.Save();
         }
     }
 
     [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
     [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
+    [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
 }

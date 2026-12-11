@@ -5,12 +5,21 @@ namespace Aion2DpsOverlay;
 
 public class AppSettings
 {
-    public int ConfigVersion { get; set; } = 4;
+    public int ConfigVersion { get; set; } = 9;
     public string Language { get; set; } = "ru";
     public bool EnableStaminaRing { get; set; } = true;
     public bool HideOutsideGame { get; set; } = true;
 
-    // Внешний вид кольца
+    // Режимы отображения
+    public bool UseStraightBar { get; set; } = false;
+    public bool AlwaysShowStamina { get; set; } = false;
+
+    // Свободная трансформация пропорций
+    public bool EnableTransform { get; set; } = false;
+    public double RingScaleX { get; set; } = 1.0;
+    public double RingScaleY { get; set; } = 1.0;
+
+    // Внешний вид
     public double RingScale { get; set; } = 1.0;
     public double RingMaxOpacity { get; set; } = 1.0;
     public bool HideWhenFull { get; set; } = true;
@@ -19,7 +28,7 @@ public class AppSettings
     public bool ShowCalibrationIcon { get; set; } = true;
     public bool EnableWaves { get; set; } = true;
     public bool EnableGhostTrail { get; set; } = true;
-    public bool EnableFloating { get; set; } = true;
+    public bool EnableFloating { get; set; } = false;
     public string ColorTheme { get; set; } = "Green";
 
     // Доджи: Мир vs Бой
@@ -30,16 +39,15 @@ public class AppSettings
     public int DodgeCostPeace { get; set; } = 10_000;
     public int DodgeCostCombat { get; set; } = 25_000;
     public double DodgeMinReservePercent { get; set; } = 22.0;
+    public double CombatDurationSec { get; set; } = 5.0; // Длительность боя после удара
 
     // Привязка и пресеты
     public bool AnchorToCharacter { get; set; } = true;
-    public string AnchorPreset { get; set; } = "Shoulder"; // Shoulder, BottomLeft, HudCenter, Custom
-    public double AnchorOffsetX { get; set; } = -115.0;     // Сбоку у плеча
+    public string AnchorPreset { get; set; } = "Shoulder";
+    public double AnchorOffsetX { get; set; } = -115.0;
     public double AnchorOffsetY { get; set; } = -25.0;
 
-    // Координаты окон
-    public double? DpsLeft { get; set; }
-    public double? DpsTop { get; set; }
+    // Координаты окна
     public double? StaminaLeft { get; set; }
     public double? StaminaTop { get; set; }
 
@@ -54,13 +62,10 @@ public class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
                 if (loaded != null)
                 {
-                    if (loaded.ConfigVersion < 4)
+                    if (loaded.ConfigVersion < 9)
                     {
-                        loaded.ConfigVersion = 4;
-                        loaded.AnchorPreset = "Shoulder";
-                        loaded.AnchorOffsetX = -115.0;
-                        loaded.AnchorOffsetY = -25.0;
-                        loaded.EnableFloating = true;
+                        loaded.ConfigVersion = 9;
+                        loaded.CombatDurationSec = 5.0;
                         loaded.Save();
                     }
                     return loaded;

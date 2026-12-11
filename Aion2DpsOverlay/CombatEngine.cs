@@ -1,10 +1,7 @@
 using System.Diagnostics;
-using System.IO;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.Json;
 using K4os.Compression.LZ4;
 using PacketDotNet;
 using SharpPcap;
@@ -14,22 +11,18 @@ namespace Aion2DpsOverlay;
 public class CombatEngine : IDisposable
 {
     private readonly AppSettings _settings;
-    private readonly Dictionary<uint, string> _skillNames = new();
-    private readonly Dictionary<uint, ActorStats> _combatStats = new();
-    private readonly Dictionary<uint, string> _actorNames = new();
     private readonly List<byte> _streamBuffer = new();
     private readonly object _sync = new();
 
     private ICaptureDevice? _device;
     private int _activePort;
-    private DateTime? _fightStart;
-    private DateTime _lastHitTime = DateTime.MinValue;
     private CancellationTokenSource? _cts;
 
-    private volatile bool _isDpsRunning;
     private volatile bool _isGameRunning;
-
     private uint _myActorId;
+    private bool _isInCombat;
+
+    // Стамина и доджи
     private int _staminaCurrent = 141_200;
     private int _staminaMax = 141_200;
     private bool _hasStaminaData;
@@ -41,15 +34,17 @@ public class CombatEngine : IDisposable
     private int _dodgeCandidate;
     private int _dodgeCandidateCount;
 
-    public string StatusKey { get; private set; } = "Searching";
-    public bool IsDpsRunning => _isDpsRunning;
+    // Переход боя для анимации волн
+    private bool _wasInCombat;
+    private DateTime _combatEnteredAt = DateTime.MinValue;
+    private DateTime _combatExitedAt = DateTime.MinValue;
+
     public bool IsGameProcessRunning => _isGameRunning;
-    public bool IsInCombat => (DateTime.Now - _lastHitTime).TotalSeconds < 8.0;
+    public bool IsInCombat => _isInCombat;
 
     public CombatEngine(AppSettings settings)
     {
         _settings = settings;
-        LoadOrCreateSkillsJson();
     }
 
     public void Start()
@@ -58,24 +53,24 @@ public class CombatEngine : IDisposable
         Task.Run(() => MonitorLoop(_cts.Token));
     }
 
-    public void StartDps() => _isDpsRunning = true;
-    public void StopDps() => _isDpsRunning = false;
-
-    public void ResetCombat()
-    {
-        lock (_sync)
-        {
-            _combatStats.Clear();
-            _fightStart = null;
-            _lastHitTime = DateTime.MinValue;
-        }
-    }
-
     public StaminaSnapshot GetStamina()
     {
         lock (_sync)
         {
             var now = DateTime.Now;
+            bool inCombat = _isInCombat;
+
+            if (inCombat && !_wasInCombat)
+            {
+                _combatEnteredAt = now;
+                _wasInCombat = true;
+            }
+            else if (!inCombat && _wasInCombat)
+            {
+                _combatExitedAt = now;
+                _wasInCombat = false;
+            }
+
             double silenceSec = _lastStaminaTime == DateTime.MinValue ? 0.0 : (now - _lastStaminaTime).TotalSeconds;
 
             if (_hasStaminaData && _staminaWasRising && _staminaCurrent > 5_000 && silenceSec >= 2.0)
@@ -93,8 +88,10 @@ public class CombatEngine : IDisposable
                 : 100.0;
             bool isCalibrated = (now - _lastCalibratedAt).TotalSeconds < 2.5;
 
-            bool inCombat = IsInCombat;
-            int cost = Math.Max(1000, inCombat ? _settings.DodgeCostCombat : _settings.DodgeCostPeace);
+            int cost = inCombat
+                ? (int)(Math.Max(1000, _settings.DodgeCostPeace) * 2.5)
+                : Math.Max(1000, _settings.DodgeCostPeace);
+
             int minThreshold = (int)Math.Round(_staminaMax * (_settings.DodgeMinReservePercent / 100.0));
             int reserve = Math.Max(cost, minThreshold);
             int baseFloor = reserve - cost;
@@ -135,39 +132,8 @@ public class CombatEngine : IDisposable
 
             return new StaminaSnapshot(
                 pct, _staminaCurrent, _staminaMax, _hasStaminaData, isCalibrated,
-                dodgesLeft, maxDodges, nextProgress, secToNext, _staminaWasRising, inCombat, cost);
-        }
-    }
-
-    public CombatSnapshot GetSnapshot()
-    {
-        lock (_sync)
-        {
-            double sec = _fightStart.HasValue
-                ? Math.Max(1.0, (_lastHitTime - _fightStart.Value).TotalSeconds)
-                : 0.0;
-
-            var list = _combatStats.Values
-                .Where(a => a.TotalDamage > 0)
-                .OrderByDescending(a => a.TotalDamage)
-                .Take(10)
-                .Select(a =>
-                {
-                    string name = _actorNames.TryGetValue(a.Id, out var n) ? n : $"Actor#{a.Id}";
-                    var skills = a.Skills
-                        .OrderByDescending(kv => kv.Value)
-                        .Take(8)
-                        .Select(kv => new SkillData(
-                            _skillNames.TryGetValue(kv.Key, out var sn) ? sn : $"Skill#{kv.Key}",
-                            kv.Value,
-                            a.TotalDamage > 0 ? kv.Value * 100.0 / a.TotalDamage : 0))
-                        .ToList();
-
-                    return new ActorData(a.Id, name, a.TotalDamage, sec > 0 ? a.TotalDamage / sec : 0, a.TotalHeal, a.Hits, skills);
-                })
-                .ToList();
-
-            return new CombatSnapshot(Loc.T(_settings.Language, StatusKey), sec, _isDpsRunning, list);
+                dodgesLeft, maxDodges, nextProgress, secToNext, _staminaWasRising,
+                inCombat, cost, _combatEnteredAt, _combatExitedAt);
         }
     }
 
@@ -181,11 +147,7 @@ public class CombatEngine : IDisposable
                     .Any(p => p.ProcessName.Contains("AION", StringComparison.OrdinalIgnoreCase));
                 _isGameRunning = aionExists;
 
-                if (!aionExists && _device != null)
-                {
-                    StopCapture();
-                    StatusKey = "Searching";
-                }
+                if (!aionExists && _device != null) StopCapture();
 
                 if (_device == null && aionExists)
                 {
@@ -194,25 +156,12 @@ public class CombatEngine : IDisposable
                     {
                         var (localIp, remotePort) = conn.Value;
                         var dev = FindDeviceByIp(localIp);
-                        if (dev != null)
-                        {
-                            StartCapture(dev, remotePort);
-                            StatusKey = "Online";
-                        }
-                        else
-                        {
-                            StatusKey = "NoAdapter";
-                        }
-                    }
-                    else
-                    {
-                        StatusKey = "Entering";
+                        if (dev != null) StartCapture(dev, remotePort);
                     }
                 }
             }
             catch
             {
-                StatusKey = "NetError";
                 StopCapture();
             }
 
@@ -239,6 +188,7 @@ public class CombatEngine : IDisposable
             _device.Dispose();
             _device = null;
         }
+        _isInCombat = false;
     }
 
     private void OnPacketArrival(object sender, PacketCapture e)
@@ -283,23 +233,36 @@ public class CombatEngine : IDisposable
                 continue;
             }
 
-            if (pkt.Length >= pos + 4 && pkt[pos] == 0x04 && pkt[pos + 1] == 0x38)
-                ProcessCombatPacket(pkt, pos);
-            else if (pkt.Length >= pos + 4 && pkt[pos] == 0x04 && pkt[pos + 1] == 0x8D)
-                ParseActorNamePacket(pkt, pos);
+            // Официальный пакет боевой стойки: 21 8D [ActorID] [00] [01=бой / 00=мир]
+            if (pkt.Length >= pos + 6 && pkt[pos] == 0x21 && pkt[pos + 1] == 0x8D)
+            {
+                ParseCombatStatePacket(pkt, pos);
+            }
+            // Пакет характеристик — парсим стамину персонажа
             else if (pkt.Length >= pos + 6 && pkt[pos] == 0x00 && pkt[pos + 1] == 0x8D)
+            {
                 ParseStatPacket(pkt, pos);
+            }
+            // Пакет сигнала уклонения
             else if (pkt.Length >= pos + 4 && pkt[pos] == 0x03 && pkt[pos + 1] == 0x8D)
-                ParseDodgeSignalPacket(pkt, pos);
+            {
+                int p = pos + 2;
+                if (TryReadVarInt(pkt, ref p, out uint actorId) && (_myActorId == 0 || actorId == _myActorId))
+                    _lastDodgeSignalAt = DateTime.Now;
+            }
         }
     }
 
-    private void ParseDodgeSignalPacket(byte[] pkt, int opPos)
+    private void ParseCombatStatePacket(byte[] pkt, int opPos)
     {
         int p = opPos + 2;
         if (!TryReadVarInt(pkt, ref p, out uint actorId)) return;
-        if (_myActorId == 0 || actorId == _myActorId)
-            _lastDodgeSignalAt = DateTime.Now;
+        if (_myActorId == 0 || actorId != _myActorId) return; // строго только твой персонаж!
+        if (p + 2 > pkt.Length) return;
+
+        p++; // 00
+        byte state = pkt[p];
+        _isInCombat = state != 0;
     }
 
     private void ParseStatPacket(byte[] pkt, int opPos)
@@ -340,32 +303,28 @@ public class CombatEngine : IDisposable
                     _staminaWasRising = false;
                     int preDodge = _staminaCurrent;
                     int drop = preDodge - val;
+
                     bool signalMatched = (now - _lastDodgeSignalAt).TotalMilliseconds < 600;
 
-                    if (_hasStaminaData && _settings.AutoDetectDodgeCost && signalMatched && drop >= 5_000 && drop <= 35_000)
+                    if (_hasStaminaData && _settings.AutoDetectDodgeCost && signalMatched)
                     {
-                        int rounded = (int)(Math.Round(drop / 500.0) * 500);
-                        if (Math.Abs(rounded - _dodgeCandidate) <= 500)
+                        if (!_isInCombat && drop >= 5_000 && drop <= 16_000)
                         {
-                            _dodgeCandidateCount++;
-                            if (_dodgeCandidateCount >= 2)
+                            int rounded = (int)(Math.Round(drop / 500.0) * 500);
+                            if (Math.Abs(rounded - _dodgeCandidate) <= 500)
                             {
-                                if (IsInCombat && _settings.DodgeCostCombat != rounded)
-                                {
-                                    _settings.DodgeCostCombat = rounded;
-                                    _settings.Save();
-                                }
-                                else if (!IsInCombat && _settings.DodgeCostPeace != rounded)
+                                _dodgeCandidateCount++;
+                                if (_dodgeCandidateCount >= 2 && _settings.DodgeCostPeace != rounded)
                                 {
                                     _settings.DodgeCostPeace = rounded;
                                     _settings.Save();
                                 }
                             }
-                        }
-                        else
-                        {
-                            _dodgeCandidate = rounded;
-                            _dodgeCandidateCount = 1;
+                            else
+                            {
+                                _dodgeCandidate = rounded;
+                                _dodgeCandidateCount = 1;
+                            }
                         }
 
                         if (_staminaMax > 0)
@@ -409,109 +368,6 @@ public class CombatEngine : IDisposable
                 }
             }
             catch { }
-        }
-    }
-
-    private void ParseActorNamePacket(byte[] pkt, int opPos)
-    {
-        int p = opPos + 2;
-        if (!TryReadVarInt(pkt, ref p, out _)) return;
-        p += 4;
-        if (p >= pkt.Length) return;
-        if (!TryReadVarInt(pkt, ref p, out uint actorId)) return;
-        p += 2;
-        if (p >= pkt.Length) return;
-
-        byte nameLen = pkt[p++];
-        if (nameLen >= 2 && nameLen <= 32 && p + nameLen <= pkt.Length)
-            _actorNames[actorId] = Encoding.UTF8.GetString(pkt, p, nameLen);
-    }
-
-    private void ProcessCombatPacket(byte[] pkt, int opPos)
-    {
-        int p = opPos + 2;
-        if (!TryReadVarInt(pkt, ref p, out uint targetId)) return;
-        if (p + 2 > pkt.Length) return;
-        byte flags0 = pkt[p++];
-        byte flags1 = pkt[p++];
-
-        if (!TryReadVarInt(pkt, ref p, out uint casterId)) return;
-        if (p + 3 > pkt.Length) return;
-        uint skillId = (uint)(pkt[p] | (pkt[p + 1] << 8) | (pkt[p + 2] << 16));
-        p += 3;
-
-        if (skillId == 212788) return;
-        if ((flags0 & 0x04) == 0) return;
-
-        int anchor = FindZeroTriple(pkt, p + 3);
-        if (anchor < 0) return;
-
-        p = anchor + 3;
-        if (!TryReadVarInt(pkt, ref p, out _)) return;
-        if (pkt.Length - p <= 2) return;
-        if (!TryReadVarInt(pkt, ref p, out uint mainAmount)) return;
-        if (mainAmount == 0 || mainAmount > 10_000_000) return;
-
-        bool isHeal = (targetId == casterId);
-        var now = DateTime.Now;
-
-        // Фиксируем боевое состояние для доджей даже если подсчет DPS на паузе
-        if (!isHeal) _lastHitTime = now;
-
-        if (!_isDpsRunning) return;
-
-        if (!isHeal && (_fightStart == null || (now - _lastHitTime).TotalSeconds > 10))
-        {
-            _combatStats.Clear();
-            _fightStart = now;
-        }
-
-        if (!_combatStats.TryGetValue(casterId, out var stats))
-            _combatStats[casterId] = stats = new ActorStats(casterId);
-
-        if (isHeal) stats.TotalHeal += mainAmount;
-        else
-        {
-            stats.TotalDamage += mainAmount;
-            stats.Hits++;
-            stats.Skills[skillId] = stats.Skills.GetValueOrDefault(skillId) + mainAmount;
-        }
-    }
-
-    private void LoadOrCreateSkillsJson()
-    {
-        string path = Path.Combine(AppContext.BaseDirectory, "skills.json");
-        var defaults = new Dictionary<uint, string>
-        {
-            [233024]  = "Возмездие земли",
-            [243024]  = "Громовой удар",
-            [253024]  = "Электрический разряд",
-            [263034]  = "Карающая молния",
-            [303024]  = "Клеймо бессилия",
-            [622824]  = "Возмездие природы",
-            [952785]  = "Благосклонность Владык",
-            [952786]  = "Благосклонность Владык",
-            [1022017] = "Сияющее покровительство",
-            [1022785] = "Сияющее покровительство+"
-        };
-
-        try
-        {
-            if (File.Exists(path))
-            {
-                var loaded = JsonSerializer.Deserialize<Dictionary<uint, string>>(File.ReadAllText(path));
-                if (loaded != null)
-                {
-                    foreach (var kv in loaded) _skillNames[kv.Key] = kv.Value;
-                    return;
-                }
-            }
-            foreach (var kv in defaults) _skillNames[kv.Key] = kv.Value;
-            File.WriteAllText(path, JsonSerializer.Serialize(defaults, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch
-        {
-            foreach (var kv in defaults) _skillNames[kv.Key] = kv.Value;
         }
     }
 
@@ -597,13 +453,6 @@ public class CombatEngine : IDisposable
         return count > 0 && idx == data.Length;
     }
 
-    private static int FindZeroTriple(byte[] data, int startIndex)
-    {
-        for (int i = Math.Max(0, startIndex); i <= data.Length - 5; i++)
-            if (data[i] == 0x00 && data[i + 1] == 0x00 && data[i + 2] == 0x00) return i;
-        return -1;
-    }
-
     private static bool TryReadVarIntSpan(ReadOnlySpan<byte> data, ref int pos, out uint value)
     {
         value = 0;
@@ -637,21 +486,9 @@ public class CombatEngine : IDisposable
         _cts?.Cancel();
         StopCapture();
     }
-
-    private class ActorStats(uint id)
-    {
-        public uint Id { get; } = id;
-        public ulong TotalDamage { get; set; }
-        public ulong TotalHeal { get; set; }
-        public int Hits { get; set; }
-        public Dictionary<uint, ulong> Skills { get; } = new();
-    }
 }
 
-public record SkillData(string Name, ulong Damage, double Percent);
-public record ActorData(uint Id, string Name, ulong TotalDamage, double Dps, ulong TotalHeal, int Hits, List<SkillData> Skills);
-public record CombatSnapshot(string Status, double DurationSec, bool IsDpsRunning, List<ActorData> Actors);
 public record StaminaSnapshot(
     double Percent, int Current, int Max, bool HasData, bool IsCalibrated,
     int DodgesLeft, int MaxDodges, double NextDodgeProgress, double SecToNextDodge, bool IsRegenerating,
-    bool IsInCombat, int ActiveDodgeCost);
+    bool IsInCombat, int ActiveDodgeCost, DateTime CombatEnteredAt, DateTime CombatExitedAt);
