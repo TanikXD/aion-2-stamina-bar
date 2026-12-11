@@ -6,47 +6,47 @@
 ![Languages](https://img.shields.io/badge/Languages-12%20Locales-orange)
 ![Safety](https://img.shields.io/badge/Anti--Cheat-Safe%20(No%20Memory%20Read)-brightgreen)
 
-Лёгкий, быстрый и безопасный оверлей стамины для **Aion 2** в стиле *Enshrouded / Zelda* или классической шкалы Aion 2 — с точным определением боевой стойки, расчётом доступных доджей и таймером перезарядки.
+A lightweight, fast, and anti-cheat safe stamina overlay for **Aion 2**, inspired by *Enshrouded / Zelda* and the native Aion 2 UI — featuring exact server-side combat stance detection, real-time dodge counting, and recharge timers.
 
 ---
 
-## ✨ Основные возможности / Features
+## ✨ Features
 
-* **100% пассивный перехват пакетов (Npcap):** Никаких DLL-инъекций и чтения памяти — античит игры не видит оверлей.
-* **Точный детект боевой стойки (`Op=[21 8D]`):** Мгновенно определяет вход и выход из боя по официальному пакету состояния персонажа (синхронно с блокировкой свитков телепорта). Без ложных срабатываний на хилки, баффы, банки и полёт.
-* **Умный расчёт доджей (Мир vs Бой ×2.5):** Автоматически пересчитывает количество доступных кувырков (`×N`), показывает полоску накопления и таймер до следующего заряда.
-* **Два стиля отображения:**
-  * 🟢 **Кольцо стамины** (по умолчанию) с анимированными волнами энергии и следом после кувырка.
-  * ▬ **Прямая шкала** (опционально в настройках) в стиле полоски маны Aion 2.
-* **Волны смены стойки:** Заметный импульс наружу при входе в бой (`⚔`) и зелёная волна внутрь при выходе.
-* **Гибкая настройка (`⚙`):** Масштаб, свободная трансформация ширины/высоты с сохранением пропорций цифр, прозрачность, цветовые темы, автоскрытие при 100% или режим «Показывать всегда».
-* **12 языков интерфейса:** Русский, English, 한국어, 繁體中文, 简体中文, 日本語, Deutsch, Français, Español, Türkçe, Polski, Português.
+* **100% Passive Packet Sniffing (Npcap):** No DLL injection and no memory reading — completely external and undetectable.
+* **Exact Combat Stance Detection (`Op=[21 8D]`):** Instantly detects entering and exiting combat using the official character combat state packet (synced with teleport scroll lockout). Zero false positives from heals, buffs, potions, pets, or gliding acceleration.
+* **Smart Dodge Calculation (Peace vs. Combat ×2.5):** Dynamically adjusts stamina cost when entering combat, displaying remaining dodges (`×N`), recharge progress bar, and seconds timer until the next charge.
+* **Two Display Styles:**
+  * 🟢 **Stamina Ring** (default) with animated internal energy waves and a fading ghost trail on dodge.
+  * ▬ **Straight Bar** (optional in Settings) styled after the native Aion 2 mana bar.
+* **Combat Transition Waves:** Noticeable outward pulse when entering combat (`⚔`) and an inward emerald wave when returning to peace mode.
+* **Full Customization (`⚙`):** Overall scale, independent Width/Height free transformation (with 1:1 text anti-distortion protection), opacity, color themes (Green, Cyan, Gold), auto-hide at 100%, or "Always Show" mode.
+* **12 UI Languages:** English, Русский, 한국어, 繁體中文, 简体中文, 日本語, Deutsch, Français, Español, Türkçe, Polski, Português.
 
 ---
 
-## ⌨️ Управление / Controls
+## ⌨️ Controls
 
-| Действие | Результат |
+| Action | Result |
 | :--- | :--- |
-| **`F9`** | Включить / выключить режим клика сквозь оверлей (Click-through) |
-| **ПКМ по стамине** | Открыть окно настроек `⚙` (когда `F9` разблокирован) |
-| **Колёсико мыши** | Быстрое изменение размера при наведении (когда `F9` разблокирован) |
-| **Иконка в трее** | Вкл/выкл оверлея, настройка `F9`, настройки и выход |
+| **`F9`** | Toggle click-through mode (locks/unlocks mouse interaction) |
+| **Right-Click on Overlay** | Open Settings `⚙` (when unlocked via `F9`) |
+| **Mouse Wheel** | Quick resize on hover (when unlocked via `F9`) |
+| **System Tray Icon** | Toggle overlay visibility, `F9` lock, Settings, and Exit |
 
 ---
 
-## 🚀 Установка и запуск / Getting Started
+## 🚀 Getting Started
 
-1. Установите драйвер **[Npcap](https://npcap.com/)** (при установке обязательно поставьте галочку *"Install Npcap in WinPcap API-compatible Mode"*).
-2. В настройках графики **Aion 2** выберите режим экрана **«Оконный без рамок» (Borderless Windowed)**.
-3. Скачайте последний `Aion2DpsOverlay.exe` из вкладки **[Releases](https://github.com/TanikXD/aion-2-stamina-bar/releases)**.
-4. Запустите программу **от имени Администратора** (необходимо для работы драйвера Npcap).
+1. Install **[Npcap](https://npcap.com/)** (make sure to check *"Install Npcap in WinPcap API-compatible Mode"* during installation).
+2. In **Aion 2** graphics settings, set screen mode to **Borderless Windowed**.
+3. Download the latest `Aion2DpsOverlay.exe` from the **[Releases](https://github.com/TanikXD/aion-2-stamina-bar/releases)** page.
+4. Run the program **as Administrator** (required by Npcap for network packet capture).
 
 ---
 
-## 🛠 Сборка из исходников / Build from Source
+## 🛠 Build from Source
 
-Требуется **[.NET 10 SDK](https://dotnet.microsoft.com/download)**:
+Requires **[.NET 10 SDK](https://dotnet.microsoft.com/download)**:
 
 ```powershell
 git clone https://github.com/TanikXD/aion-2-stamina-bar.git
@@ -54,7 +54,12 @@ cd aion-2-stamina-bar/Aion2DpsOverlay
 dotnet run
 ```
 
-Сборка одного автономного `.exe`:
+Publish as a standalone single-file `.exe`:
 ```powershell
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
+
+---
+
+## ⚠️ Disclaimer
+This tool operates strictly as a passive read-only network packet monitor. It does not modify game files, inject DLLs, or read process memory. Use at your own risk in accordance with the publisher's Terms of Service.
