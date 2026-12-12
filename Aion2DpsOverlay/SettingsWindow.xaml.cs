@@ -30,6 +30,7 @@ public partial class SettingsWindow : Window
 
         ChkEnableStamina.IsChecked = _settings.EnableStaminaRing;
         ChkHideOutside.IsChecked = _settings.HideOutsideGame;
+        ChkCheckUpdates.IsChecked = _settings.CheckUpdatesOnStartup;
         ChkStraightBar.IsChecked = _settings.UseStraightBar;
         ChkAlwaysShow.IsChecked = _settings.AlwaysShowStamina;
 
@@ -83,6 +84,7 @@ public partial class SettingsWindow : Window
 
         _settings.EnableStaminaRing = ChkEnableStamina.IsChecked == true;
         _settings.HideOutsideGame = ChkHideOutside.IsChecked == true;
+        _settings.CheckUpdatesOnStartup = ChkCheckUpdates.IsChecked == true;
         _settings.UseStraightBar = ChkStraightBar.IsChecked == true;
         _settings.AlwaysShowStamina = ChkAlwaysShow.IsChecked == true;
 
@@ -128,6 +130,7 @@ public partial class SettingsWindow : Window
 
         ChkEnableStamina.Content = Loc.T(l, "ChkStamina");
         ChkHideOutside.Content = Loc.T(l, "ChkHideOutside");
+        ChkCheckUpdates.Content = Loc.T(l, "ChkUpdates");
         ChkStraightBar.Content = Loc.T(l, "ChkStraightBar");
         ChkAlwaysShow.Content = Loc.T(l, "ChkAlwaysShow");
         ChkTransform.Content = Loc.T(l, "ChkTransform");
@@ -174,6 +177,8 @@ public partial class SettingsWindow : Window
         var def = new AppSettings { Language = _settings.Language };
         _settings.EnableStaminaRing = def.EnableStaminaRing;
         _settings.HideOutsideGame = def.HideOutsideGame;
+        _settings.CheckUpdatesOnStartup = def.CheckUpdatesOnStartup;
+        _settings.SkippedUpdateVersion = "";
         _settings.UseStraightBar = def.UseStraightBar;
         _settings.AlwaysShowStamina = def.AlwaysShowStamina;
         _settings.EnableTransform = def.EnableTransform;

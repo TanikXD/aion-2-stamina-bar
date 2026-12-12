@@ -5,10 +5,14 @@ namespace Aion2DpsOverlay;
 
 public class AppSettings
 {
-    public int ConfigVersion { get; set; } = 9;
+    public int ConfigVersion { get; set; } = 10;
     public string Language { get; set; } = "ru";
     public bool EnableStaminaRing { get; set; } = true;
     public bool HideOutsideGame { get; set; } = true;
+
+    // Автообновление
+    public bool CheckUpdatesOnStartup { get; set; } = true;
+    public string SkippedUpdateVersion { get; set; } = "";
 
     // Режимы отображения
     public bool UseStraightBar { get; set; } = false;
@@ -39,7 +43,7 @@ public class AppSettings
     public int DodgeCostPeace { get; set; } = 10_000;
     public int DodgeCostCombat { get; set; } = 25_000;
     public double DodgeMinReservePercent { get; set; } = 22.0;
-    public double CombatDurationSec { get; set; } = 5.0; // Длительность боя после удара
+    public double CombatDurationSec { get; set; } = 5.0;
 
     // Привязка и пресеты
     public bool AnchorToCharacter { get; set; } = true;
@@ -62,10 +66,10 @@ public class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
                 if (loaded != null)
                 {
-                    if (loaded.ConfigVersion < 9)
+                    if (loaded.ConfigVersion < 10)
                     {
-                        loaded.ConfigVersion = 9;
-                        loaded.CombatDurationSec = 5.0;
+                        loaded.ConfigVersion = 10;
+                        loaded.CheckUpdatesOnStartup = true;
                         loaded.Save();
                     }
                     return loaded;

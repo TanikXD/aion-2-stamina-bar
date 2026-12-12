@@ -20,6 +20,7 @@ public static class Loc
             ["SecAppear"] = "ВНЕШНИЙ ВИД И ПОВЕДЕНИЕ",
             ["ChkStamina"] = "Включить оверлей стамины",
             ["ChkHideOutside"] = "Скрывать оверлей, если свёрнута Aion 2",
+            ["ChkUpdates"] = "Проверять обновления при запуске",
             ["ChkStraightBar"] = "Прямая шкала вместо кольца",
             ["ChkAlwaysShow"] = "Показывать стамину всегда (не прятать)",
             ["ChkTransform"] = "Свободная трансформация (Ширина / Высота)",
@@ -37,8 +38,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Полоска накопления до следующего доджа",
             ["ChkDodgeTimer"] = "Таймер в секундах до следующего доджа",
             ["ChkAutoDodge"] = "Автоматически определять расход в бою (x2.5)",
-            ["LblDodgePeace"] = "Расход вне боя:", ["LblDodgeCombat"] = "Расход в бою:", ["LblCombatDuration"] = "Длительность боя после удара:", ["LblDodgeReserve"] = "Мин. порог доджа:",
-            ["BtnReset"] = "Сбросить", ["BtnExitApp"] = "Выйти из программы", ["BtnDone"] = "Готово"
+            ["LblDodgePeace"] = "Расход вне боя:", ["LblDodgeCombat"] = "Расход в бою:", ["LblDodgeReserve"] = "Мин. порог доджа:",
+            ["BtnReset"] = "Сбросить", ["BtnExitApp"] = "Выйти из программы", ["BtnDone"] = "Готово",
+            ["UpdTitle"] = "🚀 Доступно обновление!", ["UpdCurrent"] = "Текущая:", ["UpdNew"] = "Новая:",
+            ["UpdNotes"] = "Что нового в обновлении:", ["UpdDownload"] = "Скачать", ["UpdOpenGitHub"] = "Открыть GitHub", ["UpdSkip"] = "Пропустить", ["UpdLater"] = "Позже"
         },
         ["en"] = new()
         {
@@ -49,6 +52,7 @@ public static class Loc
             ["SecAppear"] = "APPEARANCE & BEHAVIOR",
             ["ChkStamina"] = "Enable Stamina Overlay",
             ["ChkHideOutside"] = "Hide overlay when Aion 2 is unfocused",
+            ["ChkUpdates"] = "Check for updates on startup",
             ["ChkStraightBar"] = "Straight bar instead of ring",
             ["ChkAlwaysShow"] = "Always show stamina (never hide)",
             ["ChkTransform"] = "Free transformation (Width / Height)",
@@ -66,8 +70,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Next dodge recharge bar",
             ["ChkDodgeTimer"] = "Seconds timer until next dodge",
             ["ChkAutoDodge"] = "Auto-detect combat dodge cost (x2.5)",
-            ["LblDodgePeace"] = "Out-of-combat cost:", ["LblDodgeCombat"] = "In-combat cost:", ["LblCombatDuration"] = "Combat duration after hit:", ["LblDodgeReserve"] = "Min dodge threshold:",
-            ["BtnReset"] = "Reset", ["BtnExitApp"] = "Exit Program", ["BtnDone"] = "Done"
+            ["LblDodgePeace"] = "Out-of-combat cost:", ["LblDodgeCombat"] = "In-combat cost:", ["LblDodgeReserve"] = "Min dodge threshold:",
+            ["BtnReset"] = "Reset", ["BtnExitApp"] = "Exit Program", ["BtnDone"] = "Done",
+            ["UpdTitle"] = "🚀 Update Available!", ["UpdCurrent"] = "Current:", ["UpdNew"] = "New:",
+            ["UpdNotes"] = "What's new:", ["UpdDownload"] = "Download", ["UpdOpenGitHub"] = "Open GitHub", ["UpdSkip"] = "Skip", ["UpdLater"] = "Later"
         },
         ["ko"] = new()
         {
@@ -78,6 +84,7 @@ public static class Loc
             ["SecAppear"] = "외형 및 동작",
             ["ChkStamina"] = "스태미나 오버레이 활성화",
             ["ChkHideOutside"] = "Aion 2 비활성 시 오버레이 숨기기",
+            ["ChkUpdates"] = "시작 시 업데이트 확인",
             ["ChkStraightBar"] = "원형 대신 일자형 바 사용",
             ["ChkAlwaysShow"] = "스태미나 항상 표시 (숨기지 않음)",
             ["ChkTransform"] = "자유 변형 (너비 / 높이 비율)",
@@ -95,8 +102,10 @@ public static class Loc
             ["ChkDodgeBar"] = "다음 회피 충전 게이지",
             ["ChkDodgeTimer"] = "다음 회피까지 남은 시간(초)",
             ["ChkAutoDodge"] = "전투 회피 소모량 자동 감지 (x2.5)",
-            ["LblDodgePeace"] = "평상시 소모량:", ["LblDodgeCombat"] = "전투 중 소모량:", ["LblCombatDuration"] = "전투 지속 시간:", ["LblDodgeReserve"] = "최소 회피 기준:",
-            ["BtnReset"] = "초기화", ["BtnExitApp"] = "프로그램 종료", ["BtnDone"] = "완료"
+            ["LblDodgePeace"] = "평상시 소모량:", ["LblDodgeCombat"] = "전투 중 소모량:", ["LblDodgeReserve"] = "최소 회피 기준:",
+            ["BtnReset"] = "초기화", ["BtnExitApp"] = "프로그램 종료", ["BtnDone"] = "완료",
+            ["UpdTitle"] = "🚀 업데이트 가능!", ["UpdCurrent"] = "현재:", ["UpdNew"] = "새 버전:",
+            ["UpdNotes"] = "업데이트 내용:", ["UpdDownload"] = "다운로드", ["UpdOpenGitHub"] = "GitHub 열기", ["UpdSkip"] = "건너뛰기", ["UpdLater"] = "나중에"
         },
         ["zh-TW"] = new()
         {
@@ -107,6 +116,7 @@ public static class Loc
             ["SecAppear"] = "外觀與行為",
             ["ChkStamina"] = "啟用耐力懸浮窗",
             ["ChkHideOutside"] = "切換出 Aion 2 時自動隱藏",
+            ["ChkUpdates"] = "啟動時檢查更新",
             ["ChkStraightBar"] = "使用直條能量槽替代圓環",
             ["ChkAlwaysShow"] = "始終顯示耐力 (不隱藏)",
             ["ChkTransform"] = "自由拉伸變形 (寬度 / 高度)",
@@ -124,8 +134,10 @@ public static class Loc
             ["ChkDodgeBar"] = "下次閃避充能進度條",
             ["ChkDodgeTimer"] = "下次閃避倒數秒數",
             ["ChkAutoDodge"] = "自動偵測戰鬥閃避消耗 (x2.5)",
-            ["LblDodgePeace"] = "非戰鬥消耗:", ["LblDodgeCombat"] = "戰鬥中消耗:", ["LblCombatDuration"] = "戰鬥持續時間:", ["LblDodgeReserve"] = "最低閃避門檻:",
-            ["BtnReset"] = "重設", ["BtnExitApp"] = "結束程式", ["BtnDone"] = "完成"
+            ["LblDodgePeace"] = "非戰鬥消耗:", ["LblDodgeCombat"] = "戰鬥中消耗:", ["LblDodgeReserve"] = "最低閃避門檻:",
+            ["BtnReset"] = "重設", ["BtnExitApp"] = "結束程式", ["BtnDone"] = "完成",
+            ["UpdTitle"] = "🚀 有新版本可用!", ["UpdCurrent"] = "目前:", ["UpdNew"] = "新版:",
+            ["UpdNotes"] = "更新內容:", ["UpdDownload"] = "下載", ["UpdOpenGitHub"] = "前往 GitHub", ["UpdSkip"] = "略過", ["UpdLater"] = "稍後"
         },
         ["zh-CN"] = new()
         {
@@ -136,6 +148,7 @@ public static class Loc
             ["SecAppear"] = "外观与行为",
             ["ChkStamina"] = "启用耐力悬浮窗",
             ["ChkHideOutside"] = "切出 Aion 2 时自动隐藏",
+            ["ChkUpdates"] = "启动时检查更新",
             ["ChkStraightBar"] = "使用直条能量条替代圆环",
             ["ChkAlwaysShow"] = "始终显示耐力 (不隐藏)",
             ["ChkTransform"] = "自由拉伸变形 (宽度 / 高度)",
@@ -153,8 +166,10 @@ public static class Loc
             ["ChkDodgeBar"] = "下次闪避充能进度条",
             ["ChkDodgeTimer"] = "下次闪避倒计时",
             ["ChkAutoDodge"] = "自动检测战斗闪避消耗 (x2.5)",
-            ["LblDodgePeace"] = "非战斗消耗:", ["LblDodgeCombat"] = "战斗中消耗:", ["LblCombatDuration"] = "战斗持续时间:", ["LblDodgeReserve"] = "最低闪避阈值:",
-            ["BtnReset"] = "重置", ["BtnExitApp"] = "退出程序", ["BtnDone"] = "完成"
+            ["LblDodgePeace"] = "非战斗消耗:", ["LblDodgeCombat"] = "战斗中消耗:", ["LblDodgeReserve"] = "最低闪避阈值:",
+            ["BtnReset"] = "重置", ["BtnExitApp"] = "退出程序", ["BtnDone"] = "完成",
+            ["UpdTitle"] = "🚀 发现新版本!", ["UpdCurrent"] = "当前:", ["UpdNew"] = "新版:",
+            ["UpdNotes"] = "更新日志:", ["UpdDownload"] = "下载", ["UpdOpenGitHub"] = "打开 GitHub", ["UpdSkip"] = "跳过", ["UpdLater"] = "稍后"
         },
         ["ja"] = new()
         {
@@ -165,6 +180,7 @@ public static class Loc
             ["SecAppear"] = "外観と動作",
             ["ChkStamina"] = "スタミナ表示を有効にする",
             ["ChkHideOutside"] = "Aion 2 非アクティブ時に非表示",
+            ["ChkUpdates"] = "起動時にアップデートを確認",
             ["ChkStraightBar"] = "リングの代わりに直線バーを使用",
             ["ChkAlwaysShow"] = "常にスタミナを表示 (非表示にしない)",
             ["ChkTransform"] = "自由変形 (幅 / 高さの比率)",
@@ -182,8 +198,10 @@ public static class Loc
             ["ChkDodgeBar"] = "次の回避チャージバー",
             ["ChkDodgeTimer"] = "次の回避までの秒数表示",
             ["ChkAutoDodge"] = "戦闘時コストを自動検出 (x2.5)",
-            ["LblDodgePeace"] = "非戦闘時コスト:", ["LblDodgeCombat"] = "戦闘時コスト:", ["LblCombatDuration"] = "戦闘持続時間:", ["LblDodgeReserve"] = "回避最小しきい値:",
-            ["BtnReset"] = "リセット", ["BtnExitApp"] = "終了", ["BtnDone"] = "完了"
+            ["LblDodgePeace"] = "非戦闘時コスト:", ["LblDodgeCombat"] = "戦闘時コスト:", ["LblDodgeReserve"] = "回避最小しきい値:",
+            ["BtnReset"] = "リセット", ["BtnExitApp"] = "終了", ["BtnDone"] = "完了",
+            ["UpdTitle"] = "🚀 アップデートがあります!", ["UpdCurrent"] = "現在:", ["UpdNew"] = "新規:",
+            ["UpdNotes"] = "更新内容:", ["UpdDownload"] = "ダウンロード", ["UpdOpenGitHub"] = "GitHubを開く", ["UpdSkip"] = "スキップ", ["UpdLater"] = "後で"
         },
         ["de"] = new()
         {
@@ -194,6 +212,7 @@ public static class Loc
             ["SecAppear"] = "AUSSEHEN & VERHALTEN",
             ["ChkStamina"] = "Ausdauer-Anzeige aktivieren",
             ["ChkHideOutside"] = "Overlay außerhalb von Aion 2 ausblenden",
+            ["ChkUpdates"] = "Beim Start nach Updates suchen",
             ["ChkStraightBar"] = "Gerader Balken statt Ring",
             ["ChkAlwaysShow"] = "Ausdauer immer anzeigen",
             ["ChkTransform"] = "Freie Transformation (Breite / Höhe)",
@@ -211,8 +230,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Ladebalken bis zum nächsten Ausweichen",
             ["ChkDodgeTimer"] = "Sekunden-Timer bis zum nächsten Ausweichen",
             ["ChkAutoDodge"] = "Kampfkosten automatisch erkennen (x2.5)",
-            ["LblDodgePeace"] = "Ruhezustand Kosten:", ["LblDodgeCombat"] = "Kampf Kosten:", ["LblCombatDuration"] = "Kampfdauer:", ["LblDodgeReserve"] = "Min. Ausweich-Schwelle:",
-            ["BtnReset"] = "Zurücksetzen", ["BtnExitApp"] = "Programm beenden", ["BtnDone"] = "Fertig"
+            ["LblDodgePeace"] = "Ruhezustand Kosten:", ["LblDodgeCombat"] = "Kampf Kosten:", ["LblDodgeReserve"] = "Min. Ausweich-Schwelle:",
+            ["BtnReset"] = "Zurücksetzen", ["BtnExitApp"] = "Programm beenden", ["BtnDone"] = "Fertig",
+            ["UpdTitle"] = "🚀 Update verfügbar!", ["UpdCurrent"] = "Aktuell:", ["UpdNew"] = "Neu:",
+            ["UpdNotes"] = "Was ist neu:", ["UpdDownload"] = "Herunterladen", ["UpdOpenGitHub"] = "GitHub öffnen", ["UpdSkip"] = "Überspringen", ["UpdLater"] = "Später"
         },
         ["fr"] = new()
         {
@@ -223,6 +244,7 @@ public static class Loc
             ["SecAppear"] = "APPARENCE ET COMPORTEMENT",
             ["ChkStamina"] = "Activer l'affichage d'endurance",
             ["ChkHideOutside"] = "Masquer hors d'Aion 2",
+            ["ChkUpdates"] = "Vérifier les mises à jour au démarrage",
             ["ChkStraightBar"] = "Barre droite au lieu de l'anneau",
             ["ChkAlwaysShow"] = "Toujours afficher l'endurance",
             ["ChkTransform"] = "Transformation libre (Largeur / Hauteur)",
@@ -240,8 +262,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Barre de recharge suivante",
             ["ChkDodgeTimer"] = "Minuteur en secondes",
             ["ChkAutoDodge"] = "Détecter le coût en combat (x2.5)",
-            ["LblDodgePeace"] = "Coût hors combat:", ["LblDodgeCombat"] = "Coût en combat:", ["LblCombatDuration"] = "Durée du combat:", ["LblDodgeReserve"] = "Seuil min. esquive:",
-            ["BtnReset"] = "Réinitialiser", ["BtnExitApp"] = "Quitter l'application", ["BtnDone"] = "Fermer"
+            ["LblDodgePeace"] = "Coût hors combat:", ["LblDodgeCombat"] = "Coût en combat:", ["LblDodgeReserve"] = "Seuil min. esquive:",
+            ["BtnReset"] = "Réinitialiser", ["BtnExitApp"] = "Quitter l'application", ["BtnDone"] = "Fermer",
+            ["UpdTitle"] = "🚀 Mise à jour disponible !", ["UpdCurrent"] = "Actuelle :", ["UpdNew"] = "Nouvelle :",
+            ["UpdNotes"] = "Nouveautés :", ["UpdDownload"] = "Télécharger", ["UpdOpenGitHub"] = "Ouvrir GitHub", ["UpdSkip"] = "Ignorer", ["UpdLater"] = "Plus tard"
         },
         ["es"] = new()
         {
@@ -252,6 +276,7 @@ public static class Loc
             ["SecAppear"] = "APARIENCIA Y COMPORTAMIENTO",
             ["ChkStamina"] = "Activar indicador de aguante",
             ["ChkHideOutside"] = "Ocultar fuera de Aion 2",
+            ["ChkUpdates"] = "Buscar actualizaciones al iniciar",
             ["ChkStraightBar"] = "Barra recta en lugar de anillo",
             ["ChkAlwaysShow"] = "Mostrar aguante siempre",
             ["ChkTransform"] = "Transformación libre (Ancho / Alto)",
@@ -269,8 +294,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Barra de recarga siguiente",
             ["ChkDodgeTimer"] = "Temporizador en segundos",
             ["ChkAutoDodge"] = "Detectar coste en combate (x2.5)",
-            ["LblDodgePeace"] = "Coste fuera de combate:", ["LblDodgeCombat"] = "Coste en combate:", ["LblCombatDuration"] = "Duración de combate:", ["LblDodgeReserve"] = "Umbral mín. esquiva:",
-            ["BtnReset"] = "Restablecer", ["BtnExitApp"] = "Salir de la app", ["BtnDone"] = "Listo"
+            ["LblDodgePeace"] = "Coste fuera de combate:", ["LblDodgeCombat"] = "Coste en combate:", ["LblDodgeReserve"] = "Umbral mín. esquiva:",
+            ["BtnReset"] = "Restablecer", ["BtnExitApp"] = "Salir de la app", ["BtnDone"] = "Listo",
+            ["UpdTitle"] = "🚀 ¡Actualización disponible!", ["UpdCurrent"] = "Actual:", ["UpdNew"] = "Nueva:",
+            ["UpdNotes"] = "Novedades:", ["UpdDownload"] = "Descargar", ["UpdOpenGitHub"] = "Abrir GitHub", ["UpdSkip"] = "Omitir", ["UpdLater"] = "Más tarde"
         },
         ["tr"] = new()
         {
@@ -281,6 +308,7 @@ public static class Loc
             ["SecAppear"] = "GÖRÜNÜM VE DAVRANIŞ",
             ["ChkStamina"] = "Dayanıklılık göstergesini aç",
             ["ChkHideOutside"] = "Aion 2 dışındayken gizle",
+            ["ChkUpdates"] = "Başlangıçta güncellemeleri kontrol et",
             ["ChkStraightBar"] = "Halka yerine düz çubuk",
             ["ChkAlwaysShow"] = "Dayanıklılığı her zaman göster",
             ["ChkTransform"] = "Serbest dönüşüm (Genişlik / Yükseklik)",
@@ -298,8 +326,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Sonraki kaçınma dolum çubuğu",
             ["ChkDodgeTimer"] = "Sonraki kaçınma süresi (sn)",
             ["ChkAutoDodge"] = "Savaş maliyetini algıla (x2.5)",
-            ["LblDodgePeace"] = "Savaş dışı maliyet:", ["LblDodgeCombat"] = "Savaş içi maliyet:", ["LblCombatDuration"] = "Savaş süresi:", ["LblDodgeReserve"] = "Min. kaçınma eşiği:",
-            ["BtnReset"] = "Sıfırla", ["BtnExitApp"] = "Uygulamayı Kapat", ["BtnDone"] = "Tamam"
+            ["LblDodgePeace"] = "Savaş dışı maliyet:", ["LblDodgeCombat"] = "Savaş içi maliyet:", ["LblDodgeReserve"] = "Min. kaçınma eşiği:",
+            ["BtnReset"] = "Sıfırla", ["BtnExitApp"] = "Uygulamayı Kapat", ["BtnDone"] = "Tamam",
+            ["UpdTitle"] = "🚀 Güncelleme Mevcut!", ["UpdCurrent"] = "Mevcut:", ["UpdNew"] = "Yeni:",
+            ["UpdNotes"] = "Yenilikler:", ["UpdDownload"] = "İndir", ["UpdOpenGitHub"] = "GitHub'ı Aç", ["UpdSkip"] = "Atla", ["UpdLater"] = "Sonra"
         },
         ["pl"] = new()
         {
@@ -310,6 +340,7 @@ public static class Loc
             ["SecAppear"] = "WYGLĄD I ZACHOWANIE",
             ["ChkStamina"] = "Włącz wskaźnik staminy",
             ["ChkHideOutside"] = "Ukryj poza oknem Aion 2",
+            ["ChkUpdates"] = "Sprawdzaj aktualizacje przy starcie",
             ["ChkStraightBar"] = "Prosty pasek zamiast pierścienia",
             ["ChkAlwaysShow"] = "Zawsze pokazuj staminę",
             ["ChkTransform"] = "Swobodna transformacja (Szerokość / Wysokość)",
@@ -327,8 +358,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Pasek ładowania kolejnego uniku",
             ["ChkDodgeTimer"] = "Czas do kolejnego uniku (s)",
             ["ChkAutoDodge"] = "Wykrywaj koszt uniku w walce (x2.5)",
-            ["LblDodgePeace"] = "Koszt poza walką:", ["LblDodgeCombat"] = "Koszt w walce:", ["LblCombatDuration"] = "Czas trwania walki:", ["LblDodgeReserve"] = "Min. próg uniku:",
-            ["BtnReset"] = "Resetuj", ["BtnExitApp"] = "Zamknij aplikację", ["BtnDone"] = "Gotowe"
+            ["LblDodgePeace"] = "Koszt poza walką:", ["LblDodgeCombat"] = "Koszt w walce:", ["LblDodgeReserve"] = "Min. próg uniku:",
+            ["BtnReset"] = "Resetuj", ["BtnExitApp"] = "Zamknij aplikację", ["BtnDone"] = "Gotowe",
+            ["UpdTitle"] = "🚀 Dostępna aktualizacja!", ["UpdCurrent"] = "Obecna:", ["UpdNew"] = "Nowa:",
+            ["UpdNotes"] = "Co nowego:", ["UpdDownload"] = "Pobierz", ["UpdOpenGitHub"] = "Otwórz GitHub", ["UpdSkip"] = "Pomiń", ["UpdLater"] = "Później"
         },
         ["pt"] = new()
         {
@@ -339,6 +372,7 @@ public static class Loc
             ["SecAppear"] = "APARÊNCIA E COMPORTAMENTO",
             ["ChkStamina"] = "Ativar indicador de vigor",
             ["ChkHideOutside"] = "Ocultar fora do Aion 2",
+            ["ChkUpdates"] = "Verificar atualizações ao iniciar",
             ["ChkStraightBar"] = "Barra reta em vez do anel",
             ["ChkAlwaysShow"] = "Sempre mostrar vigor",
             ["ChkTransform"] = "Transformação livre (Largura / Altura)",
@@ -356,8 +390,10 @@ public static class Loc
             ["ChkDodgeBar"] = "Barra de recarga da próxima esquiva",
             ["ChkDodgeTimer"] = "Contador em segundos",
             ["ChkAutoDodge"] = "Detectar custo de combate (x2.5)",
-            ["LblDodgePeace"] = "Custo fora de combate:", ["LblDodgeCombat"] = "Custo em combate:", ["LblCombatDuration"] = "Duração do combate:", ["LblDodgeReserve"] = "Limite mín. esquiva:",
-            ["BtnReset"] = "Restaurar", ["BtnExitApp"] = "Encerrar aplicativo", ["BtnDone"] = "Pronto"
+            ["LblDodgePeace"] = "Custo fora de combate:", ["LblDodgeCombat"] = "Custo em combate:", ["LblDodgeReserve"] = "Limite mín. esquiva:",
+            ["BtnReset"] = "Restaurar", ["BtnExitApp"] = "Encerrar aplicativo", ["BtnDone"] = "Pronto",
+            ["UpdTitle"] = "🚀 Atualização disponível!", ["UpdCurrent"] = "Atual:", ["UpdNew"] = "Nova:",
+            ["UpdNotes"] = "Novidades:", ["UpdDownload"] = "Baixar", ["UpdOpenGitHub"] = "Abrir GitHub", ["UpdSkip"] = "Pular", ["UpdLater"] = "Depois"
         }
     };
 

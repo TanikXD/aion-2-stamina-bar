@@ -1,0 +1,49 @@
+<Window x:Class="Aion2DpsOverlay.UpdateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Update Available"
+        Width="440"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ResizeMode="NoResize">
+
+    <Border Background="#F410131C" BorderBrush="#884ADE80" BorderThickness="1.3" CornerRadius="10" Padding="15">
+        <StackPanel>
+            <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseDown" Margin="0,0,0,8">
+                <TextBlock x:Name="TxtTitle" Text="🚀 Доступно обновление!" Foreground="#86EFAC" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center"/>
+                <Button Content="✕" Click="Later_Click" HorizontalAlignment="Right"
+                        Background="#30FFFFFF" Foreground="#CBD5E1" BorderThickness="0" Padding="8,2" FontSize="11" Cursor="Hand"/>
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock x:Name="TxtVersions" Text="2.0 → 2.1" Foreground="#F8FAFC" FontWeight="SemiBold" FontSize="12"/>
+            </StackPanel>
+
+            <TextBlock x:Name="TxtNotesLabel" Text="Что нового:" Foreground="#C9B997" FontWeight="Bold" FontSize="11" Margin="0,0,0,4"/>
+
+            <Border Background="#9907090E" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,12">
+                <TextBox x:Name="TxtNotes" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="220"
+                         VerticalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0"
+                         Foreground="#E2E8F0" FontSize="11.5"/>
+            </Border>
+
+            <Grid>
+                <Button x:Name="BtnSkip" Click="Skip_Click" HorizontalAlignment="Left"
+                        Background="#20FFFFFF" Foreground="#94A3B8" BorderThickness="0" Padding="10,6" FontSize="11" Cursor="Hand"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnLater" Click="Later_Click"
+                            Background="#25FFFFFF" Foreground="#CBD5E1" BorderThickness="0" Padding="10,6" FontSize="11" Cursor="Hand" Margin="0,0,6,0"/>
+                    <Button x:Name="BtnOpenGitHub" Click="OpenGitHub_Click"
+                            Background="#3538BDF8" Foreground="#7DD3FC" BorderThickness="0" Padding="10,6" FontSize="11" Cursor="Hand" Margin="0,0,6,0"/>
+                    <Button x:Name="BtnDownload" Click="Download_Click"
+                            Background="#4522C55E" Foreground="#86EFAC" BorderThickness="0" Padding="12,6" FontSize="11" FontWeight="Bold" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

@@ -43,6 +43,7 @@
 
             <CheckBox x:Name="ChkEnableStamina" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
             <CheckBox x:Name="ChkHideOutside" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+            <CheckBox x:Name="ChkCheckUpdates" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
 
             <CheckBox x:Name="ChkStraightBar" Foreground="#86EFAC" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
             <CheckBox x:Name="ChkAlwaysShow" Foreground="#38BDF8" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>

@@ -28,6 +28,7 @@ public partial class StaminaWindow : Window
     private DateTime? _fullSince = DateTime.Now;
 
     private bool _isLocked;
+    private bool _isClosed;
     private IntPtr _hwnd;
     private readonly int _myPid = Environment.ProcessId;
     private uint _lastFgPid;
@@ -75,6 +76,21 @@ public partial class StaminaWindow : Window
 
         MouseWheel += StaminaWindow_MouseWheel;
         MouseRightButtonUp += StaminaWindow_MouseRightButtonUp;
+
+        _ = CheckUpdatesOnStartupAsync();
+    }
+
+    private async Task CheckUpdatesOnStartupAsync()
+    {
+        if (!_settings.CheckUpdatesOnStartup) return;
+        await Task.Delay(2000);
+        if (_isClosed) return;
+
+        var info = await UpdateChecker.CheckAsync();
+        if (!_isClosed && info != null && info.Version != _settings.SkippedUpdateVersion)
+        {
+            new UpdateWindow(info, _settings).Show();
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -87,6 +103,7 @@ public partial class StaminaWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _isClosed = true;
         _settings.StaminaLeft = Left;
         _settings.StaminaTop = Top;
         _settings.Save();
@@ -406,7 +423,7 @@ public partial class StaminaWindow : Window
                     BaseStop3.Color = BarStop3.Color = Color.FromRgb(0xD9, 0x77, 0x06);
                     OuterGlow.Color = BarOuterGlow.Color = Color.FromRgb(0xFA, 0xCC, 0x15);
                     break;
-                default: // Green
+                default:
                     BaseStop1.Color = BarStop1.Color = Color.FromRgb(0x15, 0x80, 0x3D);
                     BaseStop2.Color = BarStop2.Color = Color.FromRgb(0x4A, 0xDE, 0x80);
                     BaseStop3.Color = BarStop3.Color = Color.FromRgb(0x16, 0xA3, 0x4A);
