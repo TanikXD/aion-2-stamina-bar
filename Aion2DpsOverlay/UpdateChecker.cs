@@ -16,10 +16,18 @@ public static class UpdateChecker
 {
     private const string ApiUrl = "https://api.github.com/repos/TanikXD/aion-2-stamina-bar/releases/latest";
 
+    // Текущая версия (с железным фоллбэком на случай single-file сборки)
+    public static readonly Version CurrentVersion = new(2, 2, 0);
+
     public static Version GetCurrentVersion()
     {
-        var v = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(2, 0, 0);
-        return Normalize(v);
+        try
+        {
+            var v = Assembly.GetExecutingAssembly().GetName().Version;
+            if (v != null && v > new Version(0, 0, 0)) return Normalize(v);
+        }
+        catch { }
+        return CurrentVersion;
     }
 
     public static async Task<UpdateInfo?> CheckAsync()
@@ -27,7 +35,7 @@ public static class UpdateChecker
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aion2StaminaOverlay/2.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aion2StaminaOverlay/2.2");
 
             string json = await http.GetStringAsync(ApiUrl);
             using var doc = JsonDocument.Parse(json);
@@ -38,7 +46,6 @@ public static class UpdateChecker
             string body = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
             string htmlUrl = root.TryGetProperty("html_url", out var h) ? h.GetString() ?? "" : "";
 
-            // Ищем прямую ссылку на .exe или .zip среди прикреплённых файлов
             string downloadUrl = htmlUrl;
             if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
             {
@@ -69,16 +76,23 @@ public static class UpdateChecker
         }
         catch
         {
-            // Офлайн или ошибка сети — тихо пропускаем
+            // Офлайн или ошибка сети
         }
         return null;
     }
 
     private static Version? ExtractVersion(string text)
     {
-        var match = Regex.Match(text, @"\d+(?:\.\d+){1,3}");
-        if (!match.Success) return null;
-        return Version.TryParse(match.Value, out var v) ? Normalize(v) : null;
+        // Ищет последнюю версию в строке вида 'v2.2' или 'stamina-aion2-2.1'
+        var matches = Regex.Matches(text, @"\b(?:v|ver|version)?\s*(\d+(?:\.\d+){1,3})\b", RegexOptions.IgnoreCase);
+        for (int i = matches.Count - 1; i >= 0; i--)
+        {
+            string val = matches[i].Groups[1].Value;
+            if (Version.TryParse(val, out var v)) return Normalize(v);
+        }
+
+        var direct = Regex.Match(text, @"\d+(?:\.\d+)+");
+        return direct.Success && Version.TryParse(direct.Value, out var dv) ? Normalize(dv) : null;
     }
 
     private static Version Normalize(Version v) =>

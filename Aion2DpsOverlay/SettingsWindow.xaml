@@ -2,139 +2,358 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Settings"
-        Width="450"
-        SizeToContent="Height"
+        Width="670"
+        Height="530"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
         ResizeMode="NoResize">
 
-    <Border Background="#F010131C" BorderBrush="#66C9B997" BorderThickness="1.2" CornerRadius="10" Padding="14">
-        <StackPanel>
-            <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseDown" Margin="0,0,0,8">
-                <TextBlock x:Name="TxtTitle" Text="⚙ НАСТРОЙКИ СТАМИНЫ" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center"/>
-                <Button Content="✕" Click="Close_Click" HorizontalAlignment="Right"
-                        Background="#40EF4444" Foreground="#FCA5A5" BorderThickness="0" Padding="8,2" FontSize="11" Cursor="Hand"/>
-            </Grid>
+    <Window.Resources>
+        <Style x:Key="NavRadioStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Margin="0,2" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border x:Name="Indicator" Width="3" Height="16" Background="#C9B997" CornerRadius="1.5"
+                                        HorizontalAlignment="Left" Margin="-8,0,0,0" Visibility="Collapsed"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#16FFFFFF"/>
+                                <Setter Property="Foreground" Value="#F8FAFC"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#26C9B997"/>
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#FDE68A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <!-- Языки (12 шт.) -->
-            <TextBlock x:Name="TxtSecLang" Text="ЯЗЫК / LANGUAGE" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,4"/>
-            <WrapPanel x:Name="LangPanel" Margin="0,0,0,8">
-                <RadioButton GroupName="Lang" Tag="ru" Content="Русский" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="en" Content="English" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="ko" Content="한국어" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="zh-TW" Content="繁體中文" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="zh-CN" Content="简体中文" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="ja" Content="日本語" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="de" Content="Deutsch" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="fr" Content="Français" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="es" Content="Español" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="tr" Content="Türkçe" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="pl" Content="Polski" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-                <RadioButton GroupName="Lang" Tag="pt" Content="Português" Foreground="#E2E8F0" Margin="0,2,10,2" Checked="Lang_Checked"/>
-            </WrapPanel>
+        <Style x:Key="PillRadioStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="#16FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#30FFFFFF"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#304ADE80"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#86EFAC"/>
+                                <Setter Property="Foreground" Value="#86EFAC"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <Separator Background="#30FFFFFF" Margin="0,0,0,8"/>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#66141824"/>
+            <Setter Property="BorderBrush" Value="#33C9B997"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+    </Window.Resources>
 
-            <!-- Внешний вид -->
-            <TextBlock x:Name="TxtSecAppear" Text="ВНЕШНИЙ ВИД И ПОВЕДЕНИЕ" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
+    <Border Background="#F20C0F17" BorderBrush="#88C9B997" BorderThickness="1.2" CornerRadius="10" ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <CheckBox x:Name="ChkEnableStamina" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkHideOutside" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkCheckUpdates" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+            <!-- Верхняя шапка -->
+            <Border Background="#99080A10" BorderBrush="#28C9B997" BorderThickness="0,0,0,1" MouseLeftButtonDown="Header_MouseDown">
+                <Grid Margin="14,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtTitle" Text="AION 2 STAMINA  •  НАСТРОЙКИ" Foreground="#E6DAC0" FontWeight="Bold" FontSize="12.5"/>
+                        <Border Background="#25C9B997" CornerRadius="4" Padding="6,1.5" Margin="10,0,0,0">
+                            <TextBlock Text="v2.2" Foreground="#C9B997" FontSize="10" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnDone" Click="Close_Click" Content="Готово"
+                                Background="#3522C55E" Foreground="#86EFAC" BorderThickness="0" Padding="12,4" FontSize="11" FontWeight="SemiBold" Cursor="Hand" Margin="0,0,6,0"/>
+                        <Button Content="✕" Click="Close_Click"
+                                Background="#35EF4444" Foreground="#FCA5A5" BorderThickness="0" Padding="8,4" FontSize="11" Cursor="Hand"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <CheckBox x:Name="ChkStraightBar" Foreground="#86EFAC" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkAlwaysShow" Foreground="#38BDF8" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+            <!-- Тело: 5 категорий слева -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="178"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-            <CheckBox x:Name="ChkTransform" Foreground="#FDE047" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <Grid x:Name="PanelTransform" Margin="16,2,0,4" Visibility="Collapsed">
-                <StackPanel>
-                    <Grid Margin="0,2">
-                        <TextBlock x:Name="TxtScaleX" Foreground="#CBD5E1" FontSize="11"/>
-                        <Slider x:Name="SldScaleX" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                <Border Background="#88080A10" BorderBrush="#28C9B997" BorderThickness="0,0,1,0" Padding="10,12">
+                    <Grid>
+                        <StackPanel>
+                            <RadioButton x:Name="NavGeneral" GroupName="Nav" Style="{StaticResource NavRadioStyle}" IsChecked="True" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavGauge" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavThemes" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavDodges" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Checked="Nav_Checked"/>
+                        </StackPanel>
+
+                        <StackPanel VerticalAlignment="Bottom">
+                            <Button x:Name="BtnReset" Click="ResetDefaults_Click"
+                                    Background="#18FFFFFF" Foreground="#CBD5E1" BorderThickness="0" Padding="8,6" FontSize="11" Cursor="Hand" Margin="0,0,0,6"/>
+                            <Button x:Name="BtnExitApp" Click="ExitApp_Click"
+                                    Background="#35EF4444" Foreground="#FCA5A5" BorderThickness="0" Padding="8,6" FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
+                        </StackPanel>
                     </Grid>
-                    <Grid Margin="0,2">
-                        <TextBlock x:Name="TxtScaleY" Foreground="#CBD5E1" FontSize="11"/>
-                        <Slider x:Name="SldScaleY" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                                Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                </Border>
+
+                <!-- Правая панель опций со свободным скроллом -->
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="14,12">
+                    <Grid>
+                        <!-- 1. ОБЩИЕ -->
+                        <StackPanel x:Name="PageGeneral" Visibility="Visible">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtSecApp" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="ChkEnableStamina" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkHideOutside" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkCheckUpdates" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtSecLang" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <WrapPanel x:Name="LangPanel">
+                                        <RadioButton GroupName="Lang" Tag="ru" Content="Русский" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="en" Content="English" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="ko" Content="한국어" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="zh-TW" Content="繁體中文" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="zh-CN" Content="简体中文" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="ja" Content="日本語" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="de" Content="Deutsch" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="fr" Content="Français" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="es" Content="Español" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="tr" Content="Türkçe" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="pl" Content="Polski" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                        <RadioButton GroupName="Lang" Tag="pt" Content="Português" Foreground="#E2E8F0" Margin="0,3,12,3" Checked="Lang_Checked"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 2. ШКАЛА -->
+                        <StackPanel x:Name="PageGauge" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtLblStyle" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="RbStyleRing" GroupName="GStyle" Style="{StaticResource PillRadioStyle}" Margin="0,0,4,0" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbStyleArc" Grid.Column="1" GroupName="GStyle" Style="{StaticResource PillRadioStyle}" Margin="2,0" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbStyleBar" Grid.Column="2" GroupName="GStyle" Style="{StaticResource PillRadioStyle}" Margin="4,0,0,0" Checked="AnyChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <CheckBox x:Name="ChkAlwaysShow" Foreground="#38BDF8" FontWeight="SemiBold" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkHideWhenFull" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <Grid Margin="0,4,0,6">
+                                        <TextBlock x:Name="TxtHideDelay" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldHideDelay" Minimum="0.5" Maximum="6.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+
+                                    <Separator Background="#20FFFFFF" Margin="0,4,0,8"/>
+
+                                    <CheckBox x:Name="ChkPercent" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkSeparateNum" Foreground="#86EFAC" FontWeight="SemiBold" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <Grid x:Name="PanelNumScale" Margin="16,4,0,2" Visibility="Collapsed">
+                                        <TextBlock x:Name="TxtNumScale" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldNumScale" Minimum="0.6" Maximum="2.2" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid Margin="0,2">
+                                        <TextBlock x:Name="TxtScale" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldScale" Minimum="0.6" Maximum="1.6" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <TextBlock x:Name="TxtOpacity" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldOpacity" Minimum="0.3" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+
+                                    <CheckBox x:Name="ChkTransform" Foreground="#FDE047" FontWeight="SemiBold" Margin="0,4,0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <StackPanel x:Name="PanelTransform" Margin="16,4,0,0" Visibility="Collapsed">
+                                        <Grid Margin="0,2">
+                                            <TextBlock x:Name="TxtScaleX" Foreground="#CBD5E1" FontSize="11"/>
+                                            <Slider x:Name="SldScaleX" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                    Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                        </Grid>
+                                        <Grid Margin="0,4,0,0">
+                                            <TextBlock x:Name="TxtScaleY" Foreground="#CBD5E1" FontSize="11"/>
+                                            <Slider x:Name="SldScaleY" Minimum="0.5" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                    Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 3. ТЕМЫ И ЭФФЕКТЫ -->
+                        <StackPanel x:Name="PageThemes" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtLblInterior" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbEffWaves" GroupName="IntEff" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbEffWeather" GroupName="IntEff" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbEffFlame" GroupName="IntEff" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbEffPlasma" GroupName="IntEff" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbEffNone" GroupName="IntEff" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtLblTheme" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbGreen" GroupName="Theme" Foreground="#86EFAC" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCyan" GroupName="Theme" Foreground="#67E8F9" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbGold" GroupName="Theme" Foreground="#FDE047" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbBlaze" GroupName="Theme" Foreground="#FB923C" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCrimson" GroupName="Theme" Foreground="#FB7185" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbViolet" GroupName="Theme" Foreground="#C084FC" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbStorm" GroupName="Theme" Foreground="#93C5FD" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbFrost" GroupName="Theme" Foreground="#5EEAD4" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbRose" GroupName="Theme" Foreground="#F9A8D4" Margin="0,3,14,4" Checked="AnyChanged"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtSecEffects" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="ChkSegment" Foreground="#FDE047" FontWeight="SemiBold" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkShimmer" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkTrail" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkGlow" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkLowPulse" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkTicks" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkTip" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkFloating" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkCalib" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 4. ДОДЖИ -->
+                        <StackPanel x:Name="PageDodges" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtSecDodges" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <CheckBox x:Name="ChkDodgeCount" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkDodgeRecharge" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkDodgeTimer" Foreground="#E2E8F0" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                    <CheckBox x:Name="ChkAutoDodge" Foreground="#86EFAC" FontWeight="SemiBold" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid Margin="0,4">
+                                        <TextBlock x:Name="TxtDodgePeace" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldDodgePeace" Minimum="2000" Maximum="25000" TickFrequency="500" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+                                    <Grid Margin="0,6">
+                                        <TextBlock x:Name="TxtDodgeCombat" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldDodgeCombat" Minimum="5000" Maximum="40000" TickFrequency="500" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+                                    <Grid Margin="0,6,0,2">
+                                        <TextBlock x:Name="TxtDodgeReserve" Foreground="#CBD5E1" FontSize="11"/>
+                                        <Slider x:Name="SldDodgeReserve" Minimum="0" Maximum="45" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- 5. О ПРОГРАММЕ -->
+                        <StackPanel x:Name="PageAbout" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtSecAbout" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <TextBlock Text="Aion 2 Dynamic Stamina Meter" Foreground="#F8FAFC" FontWeight="Bold" FontSize="13" Margin="0,0,0,2"/>
+                                    <TextBlock x:Name="TxtVersionInfo" Text="Версия: v2.2.0" Foreground="#86EFAC" FontSize="11.5" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="TxtAuthorInfo" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,10"/>
+
+                                    <Button x:Name="BtnCheckNow" Click="CheckNow_Click"
+                                            Background="#264ADE80" Foreground="#86EFAC" BorderBrush="#86EFAC" BorderThickness="1"
+                                            Padding="12,7" FontSize="11" FontWeight="SemiBold" Cursor="Hand" HorizontalAlignment="Left"/>
+                                    <TextBlock x:Name="TxtUpdateStatus" Foreground="#CBD5E1" FontSize="11" Margin="0,6,0,0" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="ПОДДЕРЖКА И ССЫЛКИ" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <Button x:Name="BtnPatreon" Click="Patreon_Click"
+                                            Background="#30F97316" Foreground="#FB923C" BorderBrush="#F97316" BorderThickness="1"
+                                            Padding="12,8" FontSize="11.5" FontWeight="Bold" Cursor="Hand" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+                                    <Button x:Name="BtnGitHub" Click="GitHub_Click"
+                                            Background="#20FFFFFF" Foreground="#E2E8F0" BorderBrush="#40FFFFFF" BorderThickness="1"
+                                            Padding="12,7" FontSize="11.5" FontWeight="SemiBold" Cursor="Hand" HorizontalAlignment="Left"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </Grid>
-                </StackPanel>
+                </ScrollViewer>
             </Grid>
-
-            <CheckBox x:Name="ChkFloating" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkWaves" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkTrail" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkPercent" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkCalib" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkHideWhenFull" Foreground="#E2E8F0" Margin="0,2,0,6" Checked="AnyChanged" Unchecked="AnyChanged"/>
-
-            <Grid Margin="0,2">
-                <TextBlock x:Name="TxtHideDelay" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldHideDelay" Minimum="0.5" Maximum="6.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <Grid Margin="0,4">
-                <TextBlock x:Name="TxtScale" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldScale" Minimum="0.6" Maximum="1.6" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <Grid Margin="0,4">
-                <TextBlock x:Name="TxtOpacity" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldOpacity" Minimum="0.3" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <StackPanel Orientation="Horizontal" Margin="0,6,0,8">
-                <TextBlock x:Name="TxtTheme" Foreground="#CBD5E1" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                <RadioButton x:Name="RbGreen" GroupName="Theme" Foreground="#86EFAC" Margin="0,0,10,0" Checked="AnyChanged"/>
-                <RadioButton x:Name="RbCyan" GroupName="Theme" Foreground="#67E8F9" Margin="0,0,10,0" Checked="AnyChanged"/>
-                <RadioButton x:Name="RbGold" GroupName="Theme" Foreground="#FDE047" Checked="AnyChanged"/>
-            </StackPanel>
-
-            <Separator Background="#30FFFFFF" Margin="0,4,0,8"/>
-
-            <!-- Доджи -->
-            <TextBlock x:Name="TxtSecDodges" Text="ДОДЖИ: МИР VS БОЙ" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,6"/>
-
-            <CheckBox x:Name="ChkDodgeCount" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkDodgeRecharge" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkDodgeTimer" Foreground="#E2E8F0" Margin="0,2" Checked="AnyChanged" Unchecked="AnyChanged"/>
-            <CheckBox x:Name="ChkAutoDodge" Foreground="#E2E8F0" Margin="0,2,0,6" Checked="AnyChanged" Unchecked="AnyChanged"/>
-
-            <Grid Margin="0,2">
-                <TextBlock x:Name="TxtDodgePeace" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldDodgePeace" Minimum="2000" Maximum="25000" TickFrequency="500" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <Grid Margin="0,2">
-                <TextBlock x:Name="TxtDodgeCombat" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldDodgeCombat" Minimum="5000" Maximum="40000" TickFrequency="500" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <Grid Margin="0,2,0,10">
-                <TextBlock x:Name="TxtDodgeReserve" Foreground="#CBD5E1" FontSize="11"/>
-                <Slider x:Name="SldDodgeReserve" Minimum="0" Maximum="45" TickFrequency="1" IsSnapToTickEnabled="True"
-                        Width="165" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
-            </Grid>
-
-            <!-- Кнопки управления внизу -->
-            <Grid Margin="0,6,0,0">
-                <Button x:Name="BtnReset" Click="ResetDefaults_Click" HorizontalAlignment="Left"
-                        Background="#25FFFFFF" Foreground="#CBD5E1" BorderThickness="0" Padding="10,5" FontSize="11" Cursor="Hand"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="BtnExitApp" Click="ExitApp_Click"
-                            Background="#40EF4444" Foreground="#FCA5A5" BorderThickness="0" Padding="10,5" FontSize="11" FontWeight="SemiBold" Cursor="Hand" Margin="0,0,8,0"/>
-                    <Button x:Name="BtnDone" Click="Close_Click"
-                            Background="#4022C55E" Foreground="#86EFAC" BorderThickness="0" Padding="14,5" FontSize="11" FontWeight="SemiBold" Cursor="Hand"/>
-                </StackPanel>
-            </Grid>
-        </StackPanel>
+        </Grid>
     </Border>
 </Window>

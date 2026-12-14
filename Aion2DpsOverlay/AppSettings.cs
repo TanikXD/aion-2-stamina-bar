@@ -5,7 +5,7 @@ namespace Aion2DpsOverlay;
 
 public class AppSettings
 {
-    public int ConfigVersion { get; set; } = 10;
+    public int ConfigVersion { get; set; } = 14;
     public string Language { get; set; } = "ru";
     public bool EnableStaminaRing { get; set; } = true;
     public bool HideOutsideGame { get; set; } = true;
@@ -14,26 +14,36 @@ public class AppSettings
     public bool CheckUpdatesOnStartup { get; set; } = true;
     public string SkippedUpdateVersion { get; set; } = "";
 
-    // Режимы отображения
+    // Шкала и цифры
+    public string GaugeStyle { get; set; } = "Ring"; // Ring, ArcGauge, Bar
     public bool UseStraightBar { get; set; } = false;
     public bool AlwaysShowStamina { get; set; } = false;
-
-    // Свободная трансформация пропорций
-    public bool EnableTransform { get; set; } = false;
-    public double RingScaleX { get; set; } = 1.0;
-    public double RingScaleY { get; set; } = 1.0;
-
-    // Внешний вид
-    public double RingScale { get; set; } = 1.0;
-    public double RingMaxOpacity { get; set; } = 1.0;
     public bool HideWhenFull { get; set; } = true;
     public double HideDelaySec { get; set; } = 2.0;
+
     public bool ShowPercentText { get; set; } = true;
-    public bool ShowCalibrationIcon { get; set; } = true;
+    public bool SeparateNumbers { get; set; } = false;
+    public double NumbersScale { get; set; } = 1.0;
+
+    public bool EnableTransform { get; set; } = false;
+    public double RingScale { get; set; } = 1.0;
+    public double RingScaleX { get; set; } = 1.0;
+    public double RingScaleY { get; set; } = 1.0;
+    public double RingMaxOpacity { get; set; } = 1.0;
+
+    // Темы и внутренние эффекты
+    public string ColorTheme { get; set; } = "Green";      // Green, Cyan, Gold, AmberBlaze, Crimson, Violet, Storm, Frost, NeonRose
+    public string InteriorEffect { get; set; } = "Waves";  // Waves, Weather, Flame, Plasma, None
+    public bool SegmentByDodges { get; set; } = false;
     public bool EnableWaves { get; set; } = true;
+    public bool EnableShimmer { get; set; } = true;
     public bool EnableGhostTrail { get; set; } = true;
+    public bool EnableGlow { get; set; } = true;
+    public bool EnableLowPulse { get; set; } = true;
+    public bool ShowDialTicks { get; set; } = false;
+    public bool ShowGaugeTip { get; set; } = false;
     public bool EnableFloating { get; set; } = false;
-    public string ColorTheme { get; set; } = "Green";
+    public bool ShowCalibrationIcon { get; set; } = true;
 
     // Доджи: Мир vs Бой
     public bool ShowDodgeCount { get; set; } = true;
@@ -43,17 +53,12 @@ public class AppSettings
     public int DodgeCostPeace { get; set; } = 10_000;
     public int DodgeCostCombat { get; set; } = 25_000;
     public double DodgeMinReservePercent { get; set; } = 22.0;
-    public double CombatDurationSec { get; set; } = 5.0;
 
-    // Привязка и пресеты
-    public bool AnchorToCharacter { get; set; } = true;
-    public string AnchorPreset { get; set; } = "Shoulder";
-    public double AnchorOffsetX { get; set; } = -115.0;
-    public double AnchorOffsetY { get; set; } = -25.0;
-
-    // Координаты окна
+    // Координаты окон
     public double? StaminaLeft { get; set; }
     public double? StaminaTop { get; set; }
+    public double? NumbersLeft { get; set; }
+    public double? NumbersTop { get; set; }
 
     private static string FilePath => Path.Combine(AppContext.BaseDirectory, "settings.json");
 
@@ -66,10 +71,11 @@ public class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
                 if (loaded != null)
                 {
-                    if (loaded.ConfigVersion < 10)
+                    if (loaded.ConfigVersion < 14)
                     {
-                        loaded.ConfigVersion = 10;
-                        loaded.CheckUpdatesOnStartup = true;
+                        loaded.ConfigVersion = 14;
+                        if (string.IsNullOrWhiteSpace(loaded.InteriorEffect))
+                            loaded.InteriorEffect = loaded.EnableWaves ? "Waves" : "None";
                         loaded.Save();
                     }
                     return loaded;

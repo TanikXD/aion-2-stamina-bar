@@ -22,7 +22,6 @@ public class CombatEngine : IDisposable
     private uint _myActorId;
     private bool _isInCombat;
 
-    // Стамина и доджи
     private int _staminaCurrent = 141_200;
     private int _staminaMax = 141_200;
     private bool _hasStaminaData;
@@ -30,11 +29,12 @@ public class CombatEngine : IDisposable
     private DateTime _lastStaminaTime = DateTime.MinValue;
     private DateTime _lastCalibratedAt = DateTime.MinValue;
     private DateTime _lastDodgeSignalAt = DateTime.MinValue;
+    private DateTime _lastSprintAt = DateTime.MinValue;
+    private DateTime _lastDodgeAt = DateTime.MinValue;
     private double _regenRatePerSec = 25_000;
     private int _dodgeCandidate;
     private int _dodgeCandidateCount;
 
-    // Переход боя для анимации волн
     private bool _wasInCombat;
     private DateTime _combatEnteredAt = DateTime.MinValue;
     private DateTime _combatExitedAt = DateTime.MinValue;
@@ -130,10 +130,13 @@ public class CombatEngine : IDisposable
                 }
             }
 
+            bool isSprinting = (now - _lastSprintAt).TotalSeconds < 0.75;
+            bool justDodged = (now - _lastDodgeAt).TotalSeconds < 0.85;
+
             return new StaminaSnapshot(
                 pct, _staminaCurrent, _staminaMax, _hasStaminaData, isCalibrated,
                 dodgesLeft, maxDodges, nextProgress, secToNext, _staminaWasRising,
-                inCombat, cost, _combatEnteredAt, _combatExitedAt);
+                inCombat, cost, _combatEnteredAt, _combatExitedAt, isSprinting, justDodged);
         }
     }
 
@@ -233,22 +236,22 @@ public class CombatEngine : IDisposable
                 continue;
             }
 
-            // Официальный пакет боевой стойки: 21 8D [ActorID] [00] [01=бой / 00=мир]
             if (pkt.Length >= pos + 6 && pkt[pos] == 0x21 && pkt[pos + 1] == 0x8D)
             {
                 ParseCombatStatePacket(pkt, pos);
             }
-            // Пакет характеристик — парсим стамину персонажа
             else if (pkt.Length >= pos + 6 && pkt[pos] == 0x00 && pkt[pos + 1] == 0x8D)
             {
                 ParseStatPacket(pkt, pos);
             }
-            // Пакет сигнала уклонения
             else if (pkt.Length >= pos + 4 && pkt[pos] == 0x03 && pkt[pos + 1] == 0x8D)
             {
                 int p = pos + 2;
                 if (TryReadVarInt(pkt, ref p, out uint actorId) && (_myActorId == 0 || actorId == _myActorId))
+                {
                     _lastDodgeSignalAt = DateTime.Now;
+                    _lastDodgeAt = DateTime.Now;
+                }
             }
         }
     }
@@ -257,7 +260,7 @@ public class CombatEngine : IDisposable
     {
         int p = opPos + 2;
         if (!TryReadVarInt(pkt, ref p, out uint actorId)) return;
-        if (_myActorId == 0 || actorId != _myActorId) return; // строго только твой персонаж!
+        if (_myActorId == 0 || actorId != _myActorId) return;
         if (p + 2 > pkt.Length) return;
 
         p++; // 00
@@ -305,6 +308,10 @@ public class CombatEngine : IDisposable
                     int drop = preDodge - val;
 
                     bool signalMatched = (now - _lastDodgeSignalAt).TotalMilliseconds < 600;
+                    if (signalMatched || drop >= 4500)
+                        _lastDodgeAt = now;
+                    else if (drop > 0)
+                        _lastSprintAt = now;
 
                     if (_hasStaminaData && _settings.AutoDetectDodgeCost && signalMatched)
                     {
@@ -491,4 +498,5 @@ public class CombatEngine : IDisposable
 public record StaminaSnapshot(
     double Percent, int Current, int Max, bool HasData, bool IsCalibrated,
     int DodgesLeft, int MaxDodges, double NextDodgeProgress, double SecToNextDodge, bool IsRegenerating,
-    bool IsInCombat, int ActiveDodgeCost, DateTime CombatEnteredAt, DateTime CombatExitedAt);
+    bool IsInCombat, int ActiveDodgeCost, DateTime CombatEnteredAt, DateTime CombatExitedAt,
+    bool IsSprinting, bool JustDodged);

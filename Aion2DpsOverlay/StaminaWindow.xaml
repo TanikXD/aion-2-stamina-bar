@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Aion 2 Stamina"
-        Width="320"
-        Height="280"
+        Width="440"
+        Height="380"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -17,21 +17,17 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
 
     <Grid>
-        <StackPanel x:Name="RootContent" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.45">
+        <StackPanel x:Name="RootContent" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel.RenderTransform>
-                <TransformGroup>
-                    <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
-                    <TranslateTransform x:Name="FloatTransform" X="0" Y="0"/>
-                </TransformGroup>
+                <TranslateTransform x:Name="FloatTransform" X="0" Y="0"/>
             </StackPanel.RenderTransform>
 
-            <!-- 1. РЕЖИМ КОЛЬЦА (по умолчанию) -->
+            <!-- 1. КРУГОВАЯ ШКАЛА (векторная, без мыла при любом растяжении) -->
             <Grid x:Name="RingWrap" Width="84" Height="84" Opacity="0.45">
                 <Grid.Effect>
                     <DropShadowEffect x:Name="OuterGlow" Color="#22C55E" BlurRadius="10" ShadowDepth="0" Opacity="0.65"/>
                 </Grid.Effect>
 
-                <!-- Сочная ударная волна (блюп) -->
                 <Ellipse x:Name="CombatWave" Width="72" Height="72" StrokeThickness="4.5"
                          HorizontalAlignment="Center" VerticalAlignment="Center"
                          RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False" Opacity="0">
@@ -43,10 +39,10 @@
                     </Ellipse.RenderTransform>
                 </Ellipse>
 
-                <Ellipse Width="67" Height="67" Stroke="#CC090D16" StrokeThickness="11"/>
-                <Ellipse Width="44" Height="44" Fill="#66070A12"/>
-
-                <Ellipse Width="70" Height="70" StrokeThickness="1.5">
+                <!-- Подложка Кольца 360° -->
+                <Ellipse x:Name="FullTrack" Width="67" Height="67" Stroke="#CC090D16" StrokeThickness="11"/>
+                <Ellipse x:Name="FullCenterBg" Width="44" Height="44" Fill="#66070A12"/>
+                <Ellipse x:Name="FullRimOuter" Width="70" Height="70" StrokeThickness="1.5">
                     <Ellipse.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                             <GradientStop Offset="0.0" Color="#E6DAC0"/>
@@ -55,7 +51,7 @@
                         </LinearGradientBrush>
                     </Ellipse.Stroke>
                 </Ellipse>
-                <Ellipse Width="45" Height="45" StrokeThickness="1.2">
+                <Ellipse x:Name="FullRimInner" Width="45" Height="45" StrokeThickness="1.2">
                     <Ellipse.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                             <GradientStop Offset="0.0" Color="#9C8F75"/>
@@ -65,22 +61,37 @@
                     </Ellipse.Stroke>
                 </Ellipse>
 
-                <Path x:Name="TrailPath" Width="84" Height="84" Stroke="#88FFFFFF" StrokeThickness="10.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
-                    <Path.Data>
-                        <PathGeometry>
-                            <PathFigure StartPoint="42,14" IsClosed="False">
-                                <ArcSegment x:Name="TrailSeg" Size="28,28" SweepDirection="Clockwise" IsLargeArc="True" Point="41.99,14"/>
-                            </PathFigure>
-                        </PathGeometry>
-                    </Path.Data>
+                <!-- Подложка Дуги 260° -->
+                <Path x:Name="ArcTrack" Stroke="#CC090D16" StrokeThickness="11" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed">
+                    <Path.Data><PathGeometry><PathFigure x:Name="ArcTrackFig"><ArcSegment x:Name="ArcTrackSeg" SweepDirection="Clockwise" IsLargeArc="True"/></PathFigure></PathGeometry></Path.Data>
+                </Path>
+                <Path x:Name="ArcRimOuter" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed">
+                    <Path.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.0" Color="#E6DAC0"/><GradientStop Offset="0.5" Color="#6E624C"/><GradientStop Offset="1.0" Color="#C9B997"/>
+                        </LinearGradientBrush>
+                    </Path.Stroke>
+                    <Path.Data><PathGeometry><PathFigure x:Name="ArcRimOutFig"><ArcSegment x:Name="ArcRimOutSeg" SweepDirection="Clockwise" IsLargeArc="True"/></PathFigure></PathGeometry></Path.Data>
+                </Path>
+                <Path x:Name="ArcRimInner" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed">
+                    <Path.Stroke>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0.0" Color="#9C8F75"/><GradientStop Offset="0.5" Color="#473F32"/><GradientStop Offset="1.0" Color="#CFC0A0"/>
+                        </LinearGradientBrush>
+                    </Path.Stroke>
+                    <Path.Data><PathGeometry><PathFigure x:Name="ArcRimInFig"><ArcSegment x:Name="ArcRimInSeg" SweepDirection="Clockwise" IsLargeArc="True"/></PathFigure></PathGeometry></Path.Data>
                 </Path>
 
-                <Path x:Name="ArcPath" Width="84" Height="84" StrokeThickness="10.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                <Canvas x:Name="TickCanvas" IsHitTestVisible="False"/>
+
+                <Path x:Name="TrailPath" Stroke="#88FFFFFF" StrokeThickness="10.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
+                    <Path.Data><PathGeometry><PathFigure x:Name="TrailFigure"><ArcSegment x:Name="TrailSeg" SweepDirection="Clockwise"/></PathFigure></PathGeometry></Path.Data>
+                </Path>
+
+                <Path x:Name="ArcPath" StrokeThickness="10.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
                     <Path.Stroke>
-                        <VisualBrush Viewport="0,0,84,84" ViewportUnits="Absolute"
-                                     Viewbox="0,0,84,84" ViewboxUnits="Absolute" Stretch="None">
+                        <VisualBrush x:Name="RingBrush" Viewport="0,0,84,84" ViewportUnits="Absolute"
+                                     Viewbox="0,0,84,84" ViewboxUnits="Absolute" Stretch="Fill">
                             <VisualBrush.Visual>
                                 <Canvas Width="84" Height="84" ClipToBounds="True">
                                     <Rectangle Width="84" Height="84">
@@ -93,66 +104,94 @@
                                         </Rectangle.Fill>
                                     </Rectangle>
 
+                                    <!-- Режим 1: Волны -->
                                     <Canvas x:Name="MovingWaves" Width="168" Height="84">
-                                        <Canvas.RenderTransform>
-                                            <TranslateTransform x:Name="WaveShift" X="0" Y="0"/>
-                                        </Canvas.RenderTransform>
-
+                                        <Canvas.RenderTransform><TranslateTransform x:Name="WaveShift" X="0" Y="0"/></Canvas.RenderTransform>
                                         <Path Fill="#45FFFFFF" Data="M 0,46 Q 21,32 42,46 T 84,46 T 126,46 T 168,46 L 168,90 L 0,90 Z"/>
                                         <Path Stroke="#88DCFCE7" StrokeThickness="2.6" Fill="Transparent" Data="M 0,34 Q 21,48 42,34 T 84,34 T 126,34 T 168,34"/>
                                         <Path Stroke="#55FFFFFF" StrokeThickness="1.8" Fill="Transparent" Data="M 0,58 Q 21,44 42,58 T 84,58 T 126,58 T 168,58"/>
                                     </Canvas>
+
+                                    <!-- Режим 2: Погода (Воздух -> Ветер -> Гроза и Молнии) -->
+                                    <Canvas x:Name="WeatherCanvas" Width="84" Height="84" Visibility="Collapsed">
+                                        <Canvas x:Name="WeatherAirGroup" Width="168" Height="84">
+                                            <Canvas.RenderTransform><TranslateTransform x:Name="AirShift" X="0"/></Canvas.RenderTransform>
+                                            <Ellipse Canvas.Left="10" Canvas.Top="14" Width="34" Height="16" Fill="#28FFFFFF"/>
+                                            <Ellipse Canvas.Left="48" Canvas.Top="48" Width="40" Height="18" Fill="#24FFFFFF"/>
+                                            <Ellipse Canvas.Left="94" Canvas.Top="14" Width="34" Height="16" Fill="#28FFFFFF"/>
+                                            <Ellipse Canvas.Left="132" Canvas.Top="48" Width="40" Height="18" Fill="#24FFFFFF"/>
+                                        </Canvas>
+                                        <Canvas x:Name="WeatherWindGroup" Width="168" Height="84" Visibility="Collapsed">
+                                            <Canvas.RenderTransform><TranslateTransform x:Name="WindShift" X="0"/></Canvas.RenderTransform>
+                                            <Line X1="4" Y1="18" X2="34" Y2="12" Stroke="#99FFFFFF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line X1="42" Y1="38" X2="76" Y2="32" Stroke="#BBFFFFFF" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line X1="12" Y1="62" X2="50" Y2="56" Stroke="#88FFFFFF" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line X1="88" Y1="18" X2="118" Y2="12" Stroke="#99FFFFFF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line X1="126" Y1="38" X2="160" Y2="32" Stroke="#BBFFFFFF" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                            <Line X1="96" Y1="62" X2="134" Y2="56" Stroke="#88FFFFFF" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        </Canvas>
+                                        <Canvas x:Name="WeatherStormGroup" Width="84" Height="84" Visibility="Collapsed">
+                                            <Rectangle Width="84" Height="84" Fill="#55070B14"/>
+                                            <Polyline x:Name="RingBolt1" Stroke="#FFFFFFFF" StrokeThickness="2.2" Opacity="0"/>
+                                            <Polyline x:Name="RingBolt2" Stroke="#FFBAE6FD" StrokeThickness="1.8" Opacity="0"/>
+                                        </Canvas>
+                                    </Canvas>
+
+                                    <!-- Режим 3 и 4: Частицы (Пламя / Искры) -->
+                                    <Canvas x:Name="RingParticlesCanvas" Width="84" Height="84" Visibility="Collapsed"/>
+
+                                    <!-- Блик при восстановлении -->
+                                    <Rectangle x:Name="RingShimmer" Width="36" Height="110" Canvas.Top="-12" Opacity="0">
+                                        <Rectangle.RenderTransform>
+                                            <TransformGroup><RotateTransform Angle="22"/><TranslateTransform x:Name="RingShimmerShift" X="-40"/></TransformGroup>
+                                        </Rectangle.RenderTransform>
+                                        <Rectangle.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Offset="0.0" Color="#00FFFFFF"/><GradientStop Offset="0.5" Color="#88FFFFFF"/><GradientStop Offset="1.0" Color="#00FFFFFF"/>
+                                            </LinearGradientBrush>
+                                        </Rectangle.Fill>
+                                    </Rectangle>
                                 </Canvas>
                             </VisualBrush.Visual>
                         </VisualBrush>
                     </Path.Stroke>
-                    <Path.Data>
-                        <PathGeometry>
-                            <PathFigure StartPoint="42,14" IsClosed="False">
-                                <ArcSegment x:Name="ArcSeg" Size="28,28" SweepDirection="Clockwise" IsLargeArc="True" Point="41.99,14"/>
-                            </PathFigure>
-                        </PathGeometry>
-                    </Path.Data>
+                    <Path.Data><PathGeometry><PathFigure x:Name="ArcFigure"><ArcSegment x:Name="ArcSeg" SweepDirection="Clockwise"/></PathFigure></PathGeometry></Path.Data>
                 </Path>
 
-                <!-- Текст процентов -->
+                <Canvas x:Name="SegmentTrackCanvas" IsHitTestVisible="False" Visibility="Collapsed"/>
+                <Canvas x:Name="SegmentFillCanvas" IsHitTestVisible="False" Visibility="Collapsed"/>
+
+                <Canvas x:Name="TipCanvas" IsHitTestVisible="False">
+                    <Ellipse x:Name="GaugeTip" Width="7.5" Height="7.5" Fill="White" Visibility="Collapsed">
+                        <Ellipse.Effect><DropShadowEffect x:Name="TipGlow" Color="#86EFAC" BlurRadius="7" ShadowDepth="0" Opacity="1"/></Ellipse.Effect>
+                    </Ellipse>
+                </Canvas>
+
                 <TextBlock x:Name="LabelText" Text="100" Foreground="White" FontWeight="Bold" FontSize="13.5"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
-                    <TextBlock.RenderTransform>
-                        <ScaleTransform x:Name="TextAntiScale" ScaleX="1" ScaleY="1"/>
-                    </TextBlock.RenderTransform>
-                    <TextBlock.Effect>
-                        <DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="1"/>
-                    </TextBlock.Effect>
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="4" ShadowDepth="1" Opacity="1"/></TextBlock.Effect>
                 </TextBlock>
 
-                <!-- Значок автокалибровки -->
                 <TextBlock x:Name="CalibBadge" Text="⚙" Foreground="#38BDF8" FontWeight="Bold" FontSize="10"
                            HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,26,0,0"
-                           Visibility="Collapsed" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
-                    <TextBlock.RenderTransform>
-                        <ScaleTransform x:Name="CalibAntiScale" ScaleX="1" ScaleY="1"/>
-                    </TextBlock.RenderTransform>
-                    <TextBlock.Effect>
-                        <DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="1"/>
-                    </TextBlock.Effect>
+                           Visibility="Collapsed" IsHitTestVisible="False">
+                    <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="1"/></TextBlock.Effect>
                 </TextBlock>
             </Grid>
 
-            <!-- 2. РЕЖИМ ПРЯМОЙ ШКАЛЫ (опция) -->
+            <!-- 2. ПРЯМАЯ ШКАЛА (100% от края до края, векторная) -->
             <Grid x:Name="BarWrap" Width="154" Height="22" Visibility="Collapsed" Margin="0,6,0,4">
                 <Grid.Effect>
                     <DropShadowEffect x:Name="BarOuterGlow" Color="#22C55E" BlurRadius="10" ShadowDepth="0" Opacity="0.7"/>
                 </Grid.Effect>
 
-                <Border Background="#DD0B0F18" BorderBrush="#88C9B997" BorderThickness="1.2" CornerRadius="4">
-                    <Grid ClipToBounds="True">
-                        <Border x:Name="BarTrail" HorizontalAlignment="Left" Width="150" Background="#66FFFFFF" CornerRadius="3"/>
-
-                        <Border x:Name="BarFill" HorizontalAlignment="Left" Width="150" CornerRadius="3">
+                <Border x:Name="BarOuterBorder" Background="#DD0B0F18" BorderBrush="#88C9B997" BorderThickness="1" CornerRadius="4">
+                    <Grid x:Name="BarInnerGrid" ClipToBounds="True">
+                        <Border x:Name="BarTrail" HorizontalAlignment="Left" Background="#66FFFFFF" CornerRadius="3"/>
+                        <Border x:Name="BarFill" HorizontalAlignment="Left" CornerRadius="3">
                             <Border.Background>
-                                <VisualBrush Viewport="0,0,154,22" ViewportUnits="Absolute"
-                                             Viewbox="0,0,154,22" ViewboxUnits="Absolute" Stretch="None">
+                                <VisualBrush x:Name="BarBrush" Viewport="0,0,152,20" ViewportUnits="Absolute"
+                                             Viewbox="0,0,154,22" ViewboxUnits="Absolute" Stretch="Fill">
                                     <VisualBrush.Visual>
                                         <Canvas Width="154" Height="22" ClipToBounds="True">
                                             <Rectangle Width="154" Height="22">
@@ -166,58 +205,77 @@
                                             </Rectangle>
 
                                             <Canvas x:Name="BarMovingWaves" Width="308" Height="22">
-                                                <Canvas.RenderTransform>
-                                                    <TranslateTransform x:Name="BarWaveShift" X="0" Y="0"/>
-                                                </Canvas.RenderTransform>
+                                                <Canvas.RenderTransform><TranslateTransform x:Name="BarWaveShift" X="0" Y="0"/></Canvas.RenderTransform>
                                                 <Path Fill="#35FFFFFF" Data="M 0,11 Q 38,4 77,11 T 154,11 T 231,11 T 308,11 L 308,24 L 0,24 Z"/>
                                                 <Path Stroke="#66FFFFFF" StrokeThickness="1.5" Fill="Transparent" Data="M 0,8 Q 38,15 77,8 T 154,8 T 231,8 T 308,8"/>
                                             </Canvas>
+
+                                            <Canvas x:Name="BarWeatherCanvas" Width="154" Height="22" Visibility="Collapsed">
+                                                <Canvas x:Name="BarAirGroup" Width="308" Height="22">
+                                                    <Canvas.RenderTransform><TranslateTransform x:Name="BarAirShift" X="0"/></Canvas.RenderTransform>
+                                                    <Ellipse Canvas.Left="15" Canvas.Top="4" Width="45" Height="10" Fill="#28FFFFFF"/>
+                                                    <Ellipse Canvas.Left="85" Canvas.Top="8" Width="50" Height="10" Fill="#24FFFFFF"/>
+                                                    <Ellipse Canvas.Left="169" Canvas.Top="4" Width="45" Height="10" Fill="#28FFFFFF"/>
+                                                    <Ellipse Canvas.Left="239" Canvas.Top="8" Width="50" Height="10" Fill="#24FFFFFF"/>
+                                                </Canvas>
+                                                <Canvas x:Name="BarWindGroup" Width="308" Height="22" Visibility="Collapsed">
+                                                    <Canvas.RenderTransform><TranslateTransform x:Name="BarWindShift" X="0"/></Canvas.RenderTransform>
+                                                    <Line X1="5" Y1="6" X2="45" Y2="4" Stroke="#AAFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Line X1="65" Y1="16" X2="115" Y2="14" Stroke="#BBFFFFFF" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Line X1="159" Y1="6" X2="199" Y2="4" Stroke="#AAFFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                    <Line X1="219" Y1="16" X2="269" Y2="14" Stroke="#BBFFFFFF" StrokeThickness="2.0" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                                </Canvas>
+                                                <Canvas x:Name="BarStormGroup" Width="154" Height="22" Visibility="Collapsed">
+                                                    <Rectangle Width="154" Height="22" Fill="#55070B14"/>
+                                                    <Polyline x:Name="BarBolt1" Stroke="#FFFFFFFF" StrokeThickness="1.8" Opacity="0"/>
+                                                </Canvas>
+                                            </Canvas>
+
+                                            <Canvas x:Name="BarParticlesCanvas" Width="154" Height="22" Visibility="Collapsed"/>
+
+                                            <Rectangle x:Name="BarShimmer" Width="28" Height="40" Canvas.Top="-8" Opacity="0">
+                                                <Rectangle.RenderTransform>
+                                                    <TransformGroup><RotateTransform Angle="20"/><TranslateTransform x:Name="BarShimmerShift" X="-40"/></TransformGroup>
+                                                </Rectangle.RenderTransform>
+                                                <Rectangle.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Offset="0.0" Color="#00FFFFFF"/><GradientStop Offset="0.5" Color="#88FFFFFF"/><GradientStop Offset="1.0" Color="#00FFFFFF"/>
+                                                    </LinearGradientBrush>
+                                                </Rectangle.Fill>
+                                            </Rectangle>
                                         </Canvas>
                                     </VisualBrush.Visual>
                                 </VisualBrush>
                             </Border.Background>
                         </Border>
-
-                        <TextBlock x:Name="BarLabelText" Text="100%" Foreground="White" FontWeight="Bold" FontSize="11"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
-                            <TextBlock.RenderTransform>
-                                <ScaleTransform x:Name="BarTextAntiScale" ScaleX="1" ScaleY="1"/>
-                            </TextBlock.RenderTransform>
-                            <TextBlock.Effect>
-                                <DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="1"/>
-                            </TextBlock.Effect>
-                        </TextBlock>
                     </Grid>
                 </Border>
+
+                <Canvas x:Name="BarSegmentCanvas" IsHitTestVisible="False" Visibility="Collapsed"/>
+
+                <TextBlock x:Name="BarLabelText" Text="100%" Foreground="White" FontWeight="Bold" FontSize="11"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="1"/></TextBlock.Effect>
+                </TextBlock>
             </Grid>
 
             <!-- Плашка доджей -->
             <Border x:Name="DodgePanel" Background="#CC0B0F18" BorderBrush="#99C9B997" BorderThickness="1"
-                    CornerRadius="8" Padding="6,2.5" Margin="0,4,0,0" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
-                <Border.RenderTransform>
-                    <ScaleTransform x:Name="DodgeAntiScale" ScaleX="1" ScaleY="1"/>
-                </Border.RenderTransform>
+                    CornerRadius="8" Padding="6,2.5" Margin="0,4,0,0" HorizontalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="1" Opacity="0.8"/>
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Значок боя: отображается ТОЛЬКО когда ты в реальном бою -->
                     <TextBlock x:Name="CombatBadge" Text="⚔ " Foreground="#F87171" FontSize="10.5" FontWeight="Bold"
                                VerticalAlignment="Center" Visibility="Collapsed">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="#EF4444" BlurRadius="4" ShadowDepth="0" Opacity="0.9"/>
-                        </TextBlock.Effect>
+                        <TextBlock.Effect><DropShadowEffect Color="#EF4444" BlurRadius="4" ShadowDepth="0" Opacity="0.9"/></TextBlock.Effect>
                     </TextBlock>
-
-                    <TextBlock x:Name="DodgeCountText" Text="×14" Foreground="#86EFAC" FontWeight="Bold" FontSize="11.5"
-                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DodgeCountText" Text="×14" Foreground="#86EFAC" FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
                     <StackPanel x:Name="RechargeBox" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                         <Border Width="44" Height="6" Background="#88000000" CornerRadius="3" ClipToBounds="True">
-                            <Border x:Name="RechargeFill" Width="44" Height="6" Background="#4ADE80"
-                                    HorizontalAlignment="Left" CornerRadius="3"/>
+                            <Border x:Name="RechargeFill" Width="44" Height="6" Background="#4ADE80" HorizontalAlignment="Left" CornerRadius="3"/>
                         </Border>
-                        <TextBlock x:Name="RechargeTimerText" Text="" Foreground="#CBD5E1" FontSize="9.5"
-                                   Margin="4,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="RechargeTimerText" Text="" Foreground="#CBD5E1" FontSize="9.5" Margin="4,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
