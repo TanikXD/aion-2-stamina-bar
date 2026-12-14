@@ -5,7 +5,7 @@ namespace Aion2DpsOverlay;
 
 public class AppSettings
 {
-    public int ConfigVersion { get; set; } = 14;
+    public int ConfigVersion { get; set; } = 15;
     public string Language { get; set; } = "ru";
     public bool EnableStaminaRing { get; set; } = true;
     public bool HideOutsideGame { get; set; } = true;
@@ -31,9 +31,10 @@ public class AppSettings
     public double RingScaleY { get; set; } = 1.0;
     public double RingMaxOpacity { get; set; } = 1.0;
 
-    // Темы и внутренние эффекты
-    public string ColorTheme { get; set; } = "Green";      // Green, Cyan, Gold, AmberBlaze, Crimson, Violet, Storm, Frost, NeonRose
-    public string InteriorEffect { get; set; } = "Waves";  // Waves, Weather, Flame, Plasma, None
+    // Темы и эффекты
+    public string ColorTheme { get; set; } = "Green";
+    public string CenterTheme { get; set; } = "Default"; // Default (оригинал), Hollow, Abyss, Daeva, Core
+    public string InteriorEffect { get; set; } = "Waves";
     public bool SegmentByDodges { get; set; } = false;
     public bool EnableWaves { get; set; } = true;
     public bool EnableShimmer { get; set; } = true;
@@ -71,11 +72,10 @@ public class AppSettings
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
                 if (loaded != null)
                 {
-                    if (loaded.ConfigVersion < 14)
+                    if (loaded.ConfigVersion < 15)
                     {
-                        loaded.ConfigVersion = 14;
-                        if (string.IsNullOrWhiteSpace(loaded.InteriorEffect))
-                            loaded.InteriorEffect = loaded.EnableWaves ? "Waves" : "None";
+                        loaded.ConfigVersion = 15;
+                        if (string.IsNullOrWhiteSpace(loaded.CenterTheme)) loaded.CenterTheme = "Default";
                         loaded.Save();
                     }
                     return loaded;

@@ -48,8 +48,10 @@ public partial class NumbersWindow : Window
 
     public void UpdateDisplay(double clampedPercent, double opacity, Color accentColor, bool enableGlow)
     {
-        NumScale.ScaleX = _settings.NumbersScale;
-        NumScale.ScaleY = _settings.NumbersScale;
+        // Меняем физический размер шрифта напрямую: 100% векторная резкость без растяжения!
+        double targetSize = Math.Round(22.0 * Math.Clamp(_settings.NumbersScale, 0.5, 3.0));
+        if (Math.Abs(DetachedText.FontSize - targetSize) > 0.1)
+            DetachedText.FontSize = targetSize;
 
         DetachedText.Text = $"{Math.Round(clampedPercent)}%";
         DetachedText.Foreground = clampedPercent < 26

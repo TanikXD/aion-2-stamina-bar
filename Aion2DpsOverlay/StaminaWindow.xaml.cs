@@ -35,6 +35,7 @@ public partial class StaminaWindow : Window
     private double _regenBurst;
     private DateTime? _fullSince = DateTime.Now;
     private DateTime _lastBoltUpdate = DateTime.MinValue;
+    private DateTime _lastFrameTime = DateTime.Now;
 
     private bool _isLocked;
     private bool _isClosed;
@@ -91,6 +92,7 @@ public partial class StaminaWindow : Window
             onExit: () => Close());
         SyncTrayState();
 
+        _lastFrameTime = DateTime.Now;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += (_, _) =>
         {
@@ -314,6 +316,9 @@ public partial class StaminaWindow : Window
     private void UpdateRing()
     {
         var snap = _engine.GetStamina();
+        var now = DateTime.Now;
+        double dt = Math.Clamp((now - _lastFrameTime).TotalSeconds, 0.001, 0.1);
+        _lastFrameTime = now;
 
         if (snap.CombatEnteredAt != _lastCombatEntered)
         {
@@ -331,7 +336,6 @@ public partial class StaminaWindow : Window
         bool isArc = style == "ArcGauge";
         bool segmented = _settings.SegmentByDodges;
 
-        // Чёткая векторная трансформация без мыла (меняем реальные размеры и радиусы вместо ScaleTransform!)
         double mx = _settings.RingScale * (_settings.EnableTransform ? _settings.RingScaleX : 1.0);
         double my = _settings.RingScale * (_settings.EnableTransform ? _settings.RingScaleY : 1.0);
 
@@ -374,18 +378,22 @@ public partial class StaminaWindow : Window
         _prevTarget = target;
         _regenBurst = Math.Max(0.0, _regenBurst - 0.04);
 
-        _displayPercent += (target - _displayPercent) * 0.50;
-        if (Math.Abs(target - _displayPercent) < 0.25) _displayPercent = target;
+        // ПЛАВНАЯ ИНТЕРПОЛЯЦИЯ БЕЗ ДЁРГАНИЯ: дельта-тайминг dt вместо скачков
+        double lerpSpeed = Math.Abs(target - _displayPercent) > 20 ? 28.0 : 18.0;
+        double factor = 1.0 - Math.Exp(-lerpSpeed * dt);
+        _displayPercent += (target - _displayPercent) * factor;
+        if (Math.Abs(target - _displayPercent) < 0.05) _displayPercent = target;
 
         double clamped = Math.Clamp(_displayPercent, 0.0, 100.0);
 
         if (_trailPercent < clamped) _trailPercent = clamped;
-        else _trailPercent += (clamped - _trailPercent) * 0.10;
+        else _trailPercent += (clamped - _trailPercent) * (1.0 - Math.Exp(-5.0 * dt));
 
         bool isRegenerating = target > _displayPercent + 0.5 || _regenBurst > 0.1;
 
         UpdateInteriorEffects(snap, isRegenerating);
         ApplyThemeColors(clamped);
+        ApplyCenterTheme(OuterGlow.Color);
 
         if (!_settings.EnableGlow)
         {
@@ -474,7 +482,6 @@ public partial class StaminaWindow : Window
                 GaugeTip.Visibility = Visibility.Collapsed;
             }
 
-            // Прямая шкала: ровно 100.0% до правого края рамки!
             BarFill.Width = clamped >= 99.9 ? barInnerW : Math.Clamp((clamped / 100.0) * barInnerW, 0.0, barInnerW);
             BarTrail.Width = (_settings.EnableGhostTrail && _trailPercent > clamped + 1.0)
                 ? Math.Clamp((_trailPercent / 100.0) * barInnerW, 0.0, barInnerW)
@@ -521,6 +528,20 @@ public partial class StaminaWindow : Window
             _numbersWin.UpdateDisplay(clamped, RootContent.Opacity, OuterGlow.Color, _settings.EnableGlow);
     }
 
+    private void ApplyCenterTheme(Color accent)
+    {
+        string cTheme = _settings.CenterTheme;
+        CenterDefault.Visibility = cTheme == "Default" ? Visibility.Visible : Visibility.Collapsed;
+        CenterAbyss.Visibility = cTheme == "Abyss" ? Visibility.Visible : Visibility.Collapsed;
+        CenterDaeva.Visibility = cTheme == "Daeva" ? Visibility.Visible : Visibility.Collapsed;
+        CenterCore.Visibility = cTheme == "Core" ? Visibility.Visible : Visibility.Collapsed;
+
+        if (cTheme == "Core")
+        {
+            CoreStopInner.Color = Color.FromArgb(0x66, accent.R, accent.G, accent.B);
+        }
+    }
+
     private void EnsureVectorLayout(
         string style, bool segmented,
         double ringW, double ringH, double cx, double cy, double rx, double ry, double strokeW,
@@ -551,7 +572,7 @@ public partial class StaminaWindow : Window
 
             bool showFull = !isArc && !segmented;
             bool showArc = isArc && !segmented;
-            FullTrack.Visibility = FullCenterBg.Visibility = FullRimOuter.Visibility = FullRimInner.Visibility =
+            FullTrack.Visibility = CenterThemeGrid.Visibility = FullRimOuter.Visibility = FullRimInner.Visibility =
                 showFull ? Visibility.Visible : Visibility.Collapsed;
             ArcTrack.Visibility = ArcRimOuter.Visibility = ArcRimInner.Visibility =
                 showArc ? Visibility.Visible : Visibility.Collapsed;
@@ -559,7 +580,13 @@ public partial class StaminaWindow : Window
             if (!isArc)
             {
                 FullTrack.Width = rx * 2 + strokeW + 0.5; FullTrack.Height = ry * 2 + strokeW + 0.5;
-                FullCenterBg.Width = Math.Max(4, rx * 2 - strokeW); FullCenterBg.Height = Math.Max(4, ry * 2 - strokeW);
+                double holeW = Math.Max(4, rx * 2 - strokeW);
+                double holeH = Math.Max(4, ry * 2 - strokeW);
+                CenterThemeGrid.Width = holeW; CenterThemeGrid.Height = holeH;
+                CenterDefault.Width = CenterAbyss.Width = CenterCore.Width = holeW;
+                CenterDefault.Height = CenterAbyss.Height = CenterCore.Height = holeH;
+                CenterDaeva.Width = holeW; CenterDaeva.Height = holeH;
+
                 FullRimOuter.Width = rx * 2 + strokeW + 3; FullRimOuter.Height = ry * 2 + strokeW + 3;
                 FullRimInner.Width = Math.Max(4, rx * 2 - strokeW + 1); FullRimInner.Height = Math.Max(4, ry * 2 - strokeW + 1);
 

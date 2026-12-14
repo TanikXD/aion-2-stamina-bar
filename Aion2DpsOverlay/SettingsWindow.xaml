@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Settings"
         Width="670"
-        Height="530"
+        Height="540"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -95,13 +95,12 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Верхняя шапка -->
             <Border Background="#99080A10" BorderBrush="#28C9B997" BorderThickness="0,0,0,1" MouseLeftButtonDown="Header_MouseDown">
                 <Grid Margin="14,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="TxtTitle" Text="AION 2 STAMINA  •  НАСТРОЙКИ" Foreground="#E6DAC0" FontWeight="Bold" FontSize="12.5"/>
                         <Border Background="#25C9B997" CornerRadius="4" Padding="6,1.5" Margin="10,0,0,0">
-                            <TextBlock Text="v2.2" Foreground="#C9B997" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock Text="v2.2.1" Foreground="#C9B997" FontSize="10" FontWeight="Bold"/>
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -113,7 +112,6 @@
                 </Grid>
             </Border>
 
-            <!-- Тело: 5 категорий слева -->
             <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="178"/>
@@ -139,7 +137,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Правая панель опций со свободным скроллом -->
                 <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="14,12">
                     <Grid>
                         <!-- 1. ОБЩИЕ -->
@@ -206,7 +203,7 @@
                                     <CheckBox x:Name="ChkSeparateNum" Foreground="#86EFAC" FontWeight="SemiBold" Margin="0,3" Checked="AnyChanged" Unchecked="AnyChanged"/>
                                     <Grid x:Name="PanelNumScale" Margin="16,4,0,2" Visibility="Collapsed">
                                         <TextBlock x:Name="TxtNumScale" Foreground="#CBD5E1" FontSize="11"/>
-                                        <Slider x:Name="SldNumScale" Minimum="0.6" Maximum="2.2" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        <Slider x:Name="SldNumScale" Minimum="0.6" Maximum="2.5" TickFrequency="0.05" IsSnapToTickEnabled="True"
                                                 Width="175" HorizontalAlignment="Right" ValueChanged="AnyChanged"/>
                                     </Grid>
                                 </StackPanel>
@@ -244,6 +241,21 @@
 
                         <!-- 3. ТЕМЫ И ЭФФЕКТЫ -->
                         <StackPanel x:Name="PageThemes" Visibility="Collapsed">
+                            <!-- Тема центра круга -->
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtLblCenterTheme" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbCenterDefault" GroupName="CenterTh" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCenterHollow" GroupName="CenterTh" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCenterAbyss" GroupName="CenterTh" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCenterDaeva" GroupName="CenterTh" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                        <RadioButton x:Name="RbCenterCore" GroupName="CenterTh" Style="{StaticResource PillRadioStyle}" Margin="0,0,6,6" Checked="AnyChanged"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Стихия внутри шкалы -->
                             <Border Style="{StaticResource CardStyle}">
                                 <StackPanel>
                                     <TextBlock x:Name="TxtLblInterior" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
@@ -257,6 +269,7 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- Цветовая тема -->
                             <Border Style="{StaticResource CardStyle}">
                                 <StackPanel>
                                     <TextBlock x:Name="TxtLblTheme" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
@@ -329,7 +342,7 @@
                                 <StackPanel>
                                     <TextBlock x:Name="TxtSecAbout" Foreground="#C9B997" FontWeight="Bold" FontSize="10.5" Margin="0,0,0,8"/>
                                     <TextBlock Text="Aion 2 Dynamic Stamina Meter" Foreground="#F8FAFC" FontWeight="Bold" FontSize="13" Margin="0,0,0,2"/>
-                                    <TextBlock x:Name="TxtVersionInfo" Text="Версия: v2.2.0" Foreground="#86EFAC" FontSize="11.5" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="TxtVersionInfo" Text="Версия: v2.2.1" Foreground="#86EFAC" FontSize="11.5" Margin="0,0,0,4"/>
                                     <TextBlock x:Name="TxtAuthorInfo" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,10"/>
 
                                     <Button x:Name="BtnCheckNow" Click="CheckNow_Click"

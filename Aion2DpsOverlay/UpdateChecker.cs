@@ -15,9 +15,7 @@ public record UpdateInfo(
 public static class UpdateChecker
 {
     private const string ApiUrl = "https://api.github.com/repos/TanikXD/aion-2-stamina-bar/releases/latest";
-
-    // Текущая версия (с железным фоллбэком на случай single-file сборки)
-    public static readonly Version CurrentVersion = new(2, 2, 0);
+    public static readonly Version CurrentVersion = new(2, 2, 1);
 
     public static Version GetCurrentVersion()
     {
@@ -35,7 +33,7 @@ public static class UpdateChecker
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(6) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aion2StaminaOverlay/2.2");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("Aion2StaminaOverlay/2.2.1");
 
             string json = await http.GetStringAsync(ApiUrl);
             using var doc = JsonDocument.Parse(json);
@@ -74,23 +72,18 @@ public static class UpdateChecker
                 return new UpdateInfo(verDisplay, title, body, htmlUrl, downloadUrl);
             }
         }
-        catch
-        {
-            // Офлайн или ошибка сети
-        }
+        catch { }
         return null;
     }
 
     private static Version? ExtractVersion(string text)
     {
-        // Ищет последнюю версию в строке вида 'v2.2' или 'stamina-aion2-2.1'
         var matches = Regex.Matches(text, @"\b(?:v|ver|version)?\s*(\d+(?:\.\d+){1,3})\b", RegexOptions.IgnoreCase);
         for (int i = matches.Count - 1; i >= 0; i--)
         {
             string val = matches[i].Groups[1].Value;
             if (Version.TryParse(val, out var v)) return Normalize(v);
         }
-
         var direct = Regex.Match(text, @"\d+(?:\.\d+)+");
         return direct.Success && Version.TryParse(direct.Value, out var dv) ? Normalize(dv) : null;
     }

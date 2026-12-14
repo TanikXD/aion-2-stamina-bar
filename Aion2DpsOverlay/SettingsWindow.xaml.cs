@@ -41,10 +41,12 @@ public partial class SettingsWindow : Window
                 rb.IsChecked = code == _settings.Language;
         }
 
+        // 1. Общие
         ChkEnableStamina.IsChecked = _settings.EnableStaminaRing;
         ChkHideOutside.IsChecked = _settings.HideOutsideGame;
         ChkCheckUpdates.IsChecked = _settings.CheckUpdatesOnStartup;
 
+        // 2. Шкала
         RbStyleRing.IsChecked = _settings.GaugeStyle == "Ring";
         RbStyleArc.IsChecked = _settings.GaugeStyle == "ArcGauge";
         RbStyleBar.IsChecked = _settings.GaugeStyle == "Bar";
@@ -66,12 +68,21 @@ public partial class SettingsWindow : Window
         SldScaleX.Value = Math.Clamp(_settings.RingScaleX, SldScaleX.Minimum, SldScaleX.Maximum);
         SldScaleY.Value = Math.Clamp(_settings.RingScaleY, SldScaleY.Minimum, SldScaleY.Maximum);
 
+        // 3. Темы центра
+        RbCenterDefault.IsChecked = _settings.CenterTheme == "Default";
+        RbCenterHollow.IsChecked = _settings.CenterTheme == "Hollow";
+        RbCenterAbyss.IsChecked = _settings.CenterTheme == "Abyss";
+        RbCenterDaeva.IsChecked = _settings.CenterTheme == "Daeva";
+        RbCenterCore.IsChecked = _settings.CenterTheme == "Core";
+
+        // Стихии внутри
         RbEffWaves.IsChecked = _settings.InteriorEffect == "Waves";
         RbEffWeather.IsChecked = _settings.InteriorEffect == "Weather";
         RbEffFlame.IsChecked = _settings.InteriorEffect == "Flame";
         RbEffPlasma.IsChecked = _settings.InteriorEffect == "Plasma";
         RbEffNone.IsChecked = _settings.InteriorEffect == "None";
 
+        // Цвета
         RbGreen.IsChecked = _settings.ColorTheme == "Green";
         RbCyan.IsChecked = _settings.ColorTheme == "Cyan";
         RbGold.IsChecked = _settings.ColorTheme == "Gold";
@@ -92,6 +103,7 @@ public partial class SettingsWindow : Window
         ChkFloating.IsChecked = _settings.EnableFloating;
         ChkCalib.IsChecked = _settings.ShowCalibrationIcon;
 
+        // 4. Доджи
         ChkDodgeCount.IsChecked = _settings.ShowDodgeCount;
         ChkDodgeRecharge.IsChecked = _settings.ShowDodgeRecharge;
         ChkDodgeTimer.IsChecked = _settings.ShowDodgeTimer;
@@ -145,6 +157,14 @@ public partial class SettingsWindow : Window
         _settings.RingScaleX = SldScaleX.Value;
         _settings.RingScaleY = SldScaleY.Value;
 
+        // Тема центра
+        if (RbCenterHollow.IsChecked == true) _settings.CenterTheme = "Hollow";
+        else if (RbCenterAbyss.IsChecked == true) _settings.CenterTheme = "Abyss";
+        else if (RbCenterDaeva.IsChecked == true) _settings.CenterTheme = "Daeva";
+        else if (RbCenterCore.IsChecked == true) _settings.CenterTheme = "Core";
+        else _settings.CenterTheme = "Default";
+
+        // Стихия внутри
         if (RbEffWeather.IsChecked == true) _settings.InteriorEffect = "Weather";
         else if (RbEffFlame.IsChecked == true) _settings.InteriorEffect = "Flame";
         else if (RbEffPlasma.IsChecked == true) _settings.InteriorEffect = "Plasma";
@@ -153,6 +173,7 @@ public partial class SettingsWindow : Window
 
         _settings.EnableWaves = _settings.InteriorEffect == "Waves";
 
+        // Цвета
         if (RbCyan.IsChecked == true) _settings.ColorTheme = "Cyan";
         else if (RbGold.IsChecked == true) _settings.ColorTheme = "Gold";
         else if (RbBlaze.IsChecked == true) _settings.ColorTheme = "AmberBlaze";
@@ -213,6 +234,13 @@ public partial class SettingsWindow : Window
         ChkPercent.Content = Loc.T(l, "ChkPercent");
         ChkSeparateNum.Content = Loc.T(l, "ChkSeparateNum");
         ChkTransform.Content = Loc.T(l, "ChkTransform");
+
+        TxtLblCenterTheme.Text = Loc.T(l, "LblCenterTheme");
+        RbCenterDefault.Content = Loc.T(l, "CenterDefault");
+        RbCenterHollow.Content = Loc.T(l, "CenterHollow");
+        RbCenterAbyss.Content = Loc.T(l, "CenterAbyss");
+        RbCenterDaeva.Content = Loc.T(l, "CenterDaeva");
+        RbCenterCore.Content = Loc.T(l, "CenterCore");
 
         TxtLblInterior.Text = Loc.T(l, "LblInterior");
         RbEffWaves.Content = Loc.T(l, "EffWaves");
@@ -330,6 +358,7 @@ public partial class SettingsWindow : Window
         _settings.EnableTransform = def.EnableTransform;
         _settings.RingScaleX = def.RingScaleX;
         _settings.RingScaleY = def.RingScaleY;
+        _settings.CenterTheme = def.CenterTheme;
         _settings.InteriorEffect = def.InteriorEffect;
         _settings.EnableWaves = def.EnableWaves;
         _settings.ColorTheme = def.ColorTheme;

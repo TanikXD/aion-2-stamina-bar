@@ -8,6 +8,12 @@ using SharpPcap;
 
 namespace Aion2DpsOverlay;
 
+public record StaminaSnapshot(
+    double Percent, int Current, int Max, bool HasData, bool IsCalibrated,
+    int DodgesLeft, int MaxDodges, double NextDodgeProgress, double SecToNextDodge, bool IsRegenerating,
+    bool IsInCombat, int ActiveDodgeCost, DateTime CombatEnteredAt, DateTime CombatExitedAt,
+    bool IsSprinting, bool JustDodged);
+
 public class CombatEngine : IDisposable
 {
     private readonly AppSettings _settings;
@@ -273,6 +279,9 @@ public class CombatEngine : IDisposable
         int p = opPos + 2;
         if (!TryReadVarInt(pkt, ref p, out uint actorId)) return;
         if (p + 2 > pkt.Length) return;
+
+        if (_myActorId != 0 && actorId != _myActorId) return;
+
         p++;
         byte count = pkt[p++];
 
@@ -399,9 +408,7 @@ public class CombatEngine : IDisposable
     {
         var aionPids = Process.GetProcesses()
             .Where(p => p.ProcessName.Contains("AION", StringComparison.OrdinalIgnoreCase))
-            .Select(p => (uint)p.Id)
-            .ToHashSet();
-
+            .Select(p => (uint)p.Id).ToHashSet();
         if (aionPids.Count == 0) return null;
 
         int size = 0;
@@ -494,9 +501,3 @@ public class CombatEngine : IDisposable
         StopCapture();
     }
 }
-
-public record StaminaSnapshot(
-    double Percent, int Current, int Max, bool HasData, bool IsCalibrated,
-    int DodgesLeft, int MaxDodges, double NextDodgeProgress, double SecToNextDodge, bool IsRegenerating,
-    bool IsInCombat, int ActiveDodgeCost, DateTime CombatEnteredAt, DateTime CombatExitedAt,
-    bool IsSprinting, bool JustDodged);

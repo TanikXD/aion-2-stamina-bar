@@ -22,7 +22,7 @@
                 <TranslateTransform x:Name="FloatTransform" X="0" Y="0"/>
             </StackPanel.RenderTransform>
 
-            <!-- 1. КРУГОВАЯ ШКАЛА (векторная, без мыла при любом растяжении) -->
+            <!-- 1. КРУГОВАЯ ШКАЛА -->
             <Grid x:Name="RingWrap" Width="84" Height="84" Opacity="0.45">
                 <Grid.Effect>
                     <DropShadowEffect x:Name="OuterGlow" Color="#22C55E" BlurRadius="10" ShadowDepth="0" Opacity="0.65"/>
@@ -41,22 +41,50 @@
 
                 <!-- Подложка Кольца 360° -->
                 <Ellipse x:Name="FullTrack" Width="67" Height="67" Stroke="#CC090D16" StrokeThickness="11"/>
-                <Ellipse x:Name="FullCenterBg" Width="44" Height="44" Fill="#66070A12"/>
+
+                <!-- 5 ТЕМ ЦЕНТРА КРУГА (Default — оригинальное стекло #66070A12) -->
+                <Grid x:Name="CenterThemeGrid" Width="44" Height="44" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 1. Default (Оригинал: тёмное стекло) -->
+                    <Ellipse x:Name="CenterDefault" Width="44" Height="44" Fill="#66070A12"/>
+                    <!-- 2. Abyss (Воронка Бездны) -->
+                    <Ellipse x:Name="CenterAbyss" Width="44" Height="44" Visibility="Collapsed">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                <GradientStop Offset="0.0" Color="#995B21B6"/>
+                                <GradientStop Offset="0.7" Color="#BB1E1035"/>
+                                <GradientStop Offset="1.0" Color="#EE07040D"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <!-- 3. Daeva (Печать Даэва: крылатая аркана) -->
+                    <Grid x:Name="CenterDaeva" Width="44" Height="44" Visibility="Collapsed">
+                        <Ellipse Width="44" Height="44" Fill="#88070910"/>
+                        <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#CCFDE047" StrokeThickness="1.2" Fill="#33FDE047"
+                              Data="M -12,-2 C -8,-8 -2,-7 0,-1 C 2,-7 8,-8 12,-2 C 7,4 3,7 0,11 C -3,7 -7,4 -12,-2 Z"/>
+                    </Grid>
+                    <!-- 4. Core (Ядро Стихий: живое сияние в тон темы) -->
+                    <Ellipse x:Name="CenterCore" Width="44" Height="44" Visibility="Collapsed">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                <GradientStop x:Name="CoreStopInner" Offset="0.0" Color="#6622C55E"/>
+                                <GradientStop x:Name="CoreStopOuter" Offset="1.0" Color="#CC070A12"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <!-- 5. Hollow (Чистый просвет) — просто скрывает все слои -->
+                </Grid>
+
                 <Ellipse x:Name="FullRimOuter" Width="70" Height="70" StrokeThickness="1.5">
                     <Ellipse.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Offset="0.0" Color="#E6DAC0"/>
-                            <GradientStop Offset="0.5" Color="#6E624C"/>
-                            <GradientStop Offset="1.0" Color="#C9B997"/>
+                            <GradientStop Offset="0.0" Color="#E6DAC0"/><GradientStop Offset="0.5" Color="#6E624C"/><GradientStop Offset="1.0" Color="#C9B997"/>
                         </LinearGradientBrush>
                     </Ellipse.Stroke>
                 </Ellipse>
                 <Ellipse x:Name="FullRimInner" Width="45" Height="45" StrokeThickness="1.2">
                     <Ellipse.Stroke>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Offset="0.0" Color="#9C8F75"/>
-                            <GradientStop Offset="0.5" Color="#473F32"/>
-                            <GradientStop Offset="1.0" Color="#CFC0A0"/>
+                            <GradientStop Offset="0.0" Color="#9C8F75"/><GradientStop Offset="0.5" Color="#473F32"/><GradientStop Offset="1.0" Color="#CFC0A0"/>
                         </LinearGradientBrush>
                     </Ellipse.Stroke>
                 </Ellipse>
@@ -112,7 +140,7 @@
                                         <Path Stroke="#55FFFFFF" StrokeThickness="1.8" Fill="Transparent" Data="M 0,58 Q 21,44 42,58 T 84,58 T 126,58 T 168,58"/>
                                     </Canvas>
 
-                                    <!-- Режим 2: Погода (Воздух -> Ветер -> Гроза и Молнии) -->
+                                    <!-- Режим 2: Погода (Воздух -> Ветер -> Гроза) -->
                                     <Canvas x:Name="WeatherCanvas" Width="84" Height="84" Visibility="Collapsed">
                                         <Canvas x:Name="WeatherAirGroup" Width="168" Height="84">
                                             <Canvas.RenderTransform><TranslateTransform x:Name="AirShift" X="0"/></Canvas.RenderTransform>
@@ -140,7 +168,6 @@
                                     <!-- Режим 3 и 4: Частицы (Пламя / Искры) -->
                                     <Canvas x:Name="RingParticlesCanvas" Width="84" Height="84" Visibility="Collapsed"/>
 
-                                    <!-- Блик при восстановлении -->
                                     <Rectangle x:Name="RingShimmer" Width="36" Height="110" Canvas.Top="-12" Opacity="0">
                                         <Rectangle.RenderTransform>
                                             <TransformGroup><RotateTransform Angle="22"/><TranslateTransform x:Name="RingShimmerShift" X="-40"/></TransformGroup>
@@ -179,7 +206,7 @@
                 </TextBlock>
             </Grid>
 
-            <!-- 2. ПРЯМАЯ ШКАЛА (100% от края до края, векторная) -->
+            <!-- 2. ПРЯМАЯ ШКАЛА -->
             <Grid x:Name="BarWrap" Width="154" Height="22" Visibility="Collapsed" Margin="0,6,0,4">
                 <Grid.Effect>
                     <DropShadowEffect x:Name="BarOuterGlow" Color="#22C55E" BlurRadius="10" ShadowDepth="0" Opacity="0.7"/>
@@ -262,9 +289,7 @@
             <!-- Плашка доджей -->
             <Border x:Name="DodgePanel" Background="#CC0B0F18" BorderBrush="#99C9B997" BorderThickness="1"
                     CornerRadius="8" Padding="6,2.5" Margin="0,4,0,0" HorizontalAlignment="Center">
-                <Border.Effect>
-                    <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="1" Opacity="0.8"/>
-                </Border.Effect>
+                <Border.Effect><DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="1" Opacity="0.8"/></Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock x:Name="CombatBadge" Text="⚔ " Foreground="#F87171" FontSize="10.5" FontWeight="Bold"
                                VerticalAlignment="Center" Visibility="Collapsed">
